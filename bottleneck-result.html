@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>AMdigitech | Bottleneck Result</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap');
+    .press-start { font-family: 'Orbitron', sans-serif; }
+    .body-font { font-family: 'Poppins', sans-serif; }
+
+    .neon-text { 
+      text-shadow: 0 0 5px #3b82f6, 0 0 10px #3b82f6, 0 0 15px #3b82f6; 
+      animation: flicker 1.5s infinite alternate; 
+    }
+    @keyframes flicker { 
+      0%,19%,21%,23%,25%,54%,56%,100% { text-shadow: 0 0 5px #3b82f6,0 0 10px #3b82f6,0 0 15px #3b82f6; } 
+      20%,24%,55% { text-shadow: none; } 
+    }
+
+    body { min-height: 100vh; }
+    .blur-circle-1,.blur-circle-2 {
+      position: fixed; border-radius: 50%; filter: blur(100px); z-index: 0; opacity: 0.4; pointer-events: none;
+    }
+    .blur-circle-1 { width:400px;height:400px;background:#6366f1;top:10%;left:-100px; }
+    .blur-circle-2 { width:400px;height:400px;background:#a855f7;bottom:5%;right:-100px; }
+
+    .gauge-svg { transform: rotate(-90deg); }
+    .gauge-circle { transition: stroke-dashoffset 1s ease; transform-origin: 50% 50%; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-black via-[#0f0f1a] to-[#1a0025] text-white body-font min-h-screen flex flex-col relative">
+
+  <!-- nav -->
+  <nav class="bg-black bg-opacity-80 backdrop-blur-md border-b border-blue-500/20 sticky top-0 z-40">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <a href="index.html" class="no-underline">
+        <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 press-start cursor-pointer hover:opacity-80 transition">
+          AMdigitech
+        </span>
+      </a>
+      <div class="hidden md:flex space-x-6">
+        <a href="index.html" class="hover:text-blue-400 transition-colors">Home</a>
+        <a href="index.html" class="hover:text-blue-400 transition-colors">About</a>
+        <a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a>
+      </div>
+      <button class="md:hidden text-xl">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <div class="blur-circle-1"></div>
+  <div class="blur-circle-2"></div>
+
+  <main class="container mx-auto px-4 py-10 relative z-10 flex-grow">
+    <div class="bg-black bg-opacity-80 rounded-2xl p-6 shadow-lg border border-blue-500/20 max-w-5xl mx-auto">
+      <h1 class="text-3xl neon-text press-start mb-4 text-center">Bottleneck calculation</h1>
+
+      <!-- top cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center mb-6">
+        <!-- CPU card -->
+        <div class="bg-gray-900 rounded-lg p-4 flex items-center gap-4 border border-blue-500/20">
+          <div class="w-24 h-24 bg-white/5 rounded-md flex items-center justify-center overflow-hidden">
+            <img id="cpuImage" src="/images/placeholder.png" alt="CPU image" class="object-contain w-full h-full" onerror="this.onerror=null; this.src='/images/placeholder.png'">
+          </div>
+          <div class="text-left">
+            <div class="text-xs text-gray-400">Processor</div>
+            <div id="cpuName" class="font-semibold text-lg">Loading...</div>
+            <div id="cpuExtra" class="text-sm text-gray-300 mt-1"></div>
+          </div>
+        </div>
+
+        <!-- resolution -->
+        <div class="bg-gray-900 rounded-lg p-4 flex flex-col items-start justify-center border border-blue-500/20">
+          <div class="text-xs text-gray-400">Resolution</div>
+          <div id="resText" class="font-semibold text-lg mt-1">—</div>
+          <div class="text-sm text-gray-300 mt-3">
+            <a id="backLink" href="bottleneck_calculator.html" class="inline-block px-3 py-1 bg-blue-600 rounded text-sm hover:bg-blue-500">New calculation</a>
+          </div>
+        </div>
+
+        <!-- GPU card -->
+        <div class="bg-gray-900 rounded-lg p-4 flex items-center gap-4 border border-blue-500/20 justify-end">
+          <div class="text-right">
+            <div class="text-xs text-gray-400">Graphics card</div>
+            <div id="gpuName" class="font-semibold text-lg">Loading...</div>
+            <div id="gpuExtra" class="text-sm text-gray-300 mt-1"></div>
+          </div>
+          <div class="w-24 h-24 bg-white/5 rounded-md flex items-center justify-center overflow-hidden">
+            <img id="gpuImage" src="/images/placeholder.png" alt="GPU image" class="object-contain w-full h-full" onerror="this.onerror=null; this.src='/images/placeholder.png'">
+          </div>
+        </div>
+      </div>
+
+      <!-- result & gauge -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+        <div class="md:col-span-2 bg-gradient-to-br from-white/3 to-white/2 rounded-lg p-4 border border-red-400/20">
+          <h2 class="text-xl font-bold mb-3">CALCULATION RESULT</h2>
+          <div id="banner" class="rounded-md p-3 mb-4 text-sm hidden"></div>
+          <div id="explanation" class="text-sm text-gray-200 leading-relaxed"></div>
+          <div id="resList" class="mt-4 text-sm text-gray-300 space-y-2"></div>
+        </div>
+
+        <div class="flex flex-col items-center justify-center">
+          <div class="bg-gray-900 rounded-lg p-4 w-full border border-blue-500/20">
+            <div class="flex flex-col items-center gap-3">
+              <svg id="gaugeSVG" class="gauge-svg" width="180" height="180" viewBox="0 0 200 200" aria-hidden>
+                <circle cx="100" cy="100" r="72" stroke="#222" stroke-width="18" fill="none"/>
+                <circle id="fgCircle" class="gauge-circle" cx="100" cy="100" r="72"
+                        stroke="#f43f5e" stroke-width="18" stroke-linecap="round" fill="none"
+                        stroke-dasharray="452.389" stroke-dashoffset="452.389"></circle>
+              </svg>
+              <div class="text-center">
+                <div id="gaugePercent" class="text-3xl font-bold">0%</div>
+                <div id="gaugeLabel" class="text-sm text-gray-300 mt-1">Estimated Bottleneck</div>
+              </div>
+            </div>
+          </div>
+          <div id="causeBox" class="mt-4 bg-gray-800 p-3 rounded text-sm text-center"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- footer -->
+  <footer class="bg-black bg-opacity-80 border-t border-blue-500/20 px-6 py-12 text-white mt-auto">
+    <div class="max-w-6xl mx-auto grid gap-10 md:grid-cols-3 text-center md:text-left">
+      <div>
+        <h2 class="text-xl font-bold press-start mb-4">AMdigitech</h2>
+        <p class="text-gray-400">Your trusted source for GPU & CPU benchmarks</p>
+      </div>
+      <div>
+        <h4 class="text-blue-400 text-lg mb-4 font-semibold">Navigation</h4>
+        <ul class="space-y-2">
+          <li><a href="index.html" class="hover:text-blue-400 transition-colors">Home</a></li>
+          <li><a href="index.html" class="hover:text-blue-400 transition-colors">About</a></li>
+          <li><a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-blue-400 text-lg mb-4 font-semibold">Contact</h4>
+        <ul class="space-y-3">
+          <li><a href="mailto:onevloth@gmail.com" class="hover:text-blue-400 transition-colors">onevloth@gmail.com</a></li>
+          <li><a href="https://discord.gg/jJP3xcEs8d" target="_blank" rel="nofollow noopener noreferrer" class="hover:text-blue-400 transition-colors">Join our Discord</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+<script>
+const RES_MAP = {
+  '1080': '1920 × 1080 (FHD 1080p)',
+  '1440': '2560 × 1440 (QHD 1440p)',
+  '2160': '3840 × 2160 (4K UHD)'
+};
+const PIXELS = { '1080': 1920*1080, '1440': 2560*1440, '2160': 3840*2160 };
+
+function formatRes(key){return RES_MAP[key]||key+'p';}
+
+function resolveImagePath(item,type){
+  const placeholder='/images/placeholder.png';
+  if(!item||!item.image) return placeholder;
+  const img=String(item.image).trim();
+  if(/^https?:\/\//i.test(img))return img;
+  if(img.startsWith('/'))return img;
+  if(img.includes('/'))return'/'+img;
+  const folder=(type==='cpu')?'cpus':'gpus';
+  return `/images/${folder}/${img}`;
+}
+
+async function run(){
+  const params=new URLSearchParams(window.location.search);
+  const cpuName=params.get('cpu');
+  const gpuName=params.get('gpu');
+  const res=params.get('res')||'1080';
+
+  let cpus=[],gpus=[];
+  try{
+    cpus=await fetch('/data/cpus.json').then(r=>r.json());
+    gpus=await fetch('/data/gpus.json').then(r=>r.json());
+  }catch(e){
+    document.getElementById('explanation').innerHTML='<div class="bg-red-900/30 p-3 rounded">Failed to load data.</div>';
+    return;
+  }
+
+  const cpu=cpus.find(c=>c.name===cpuName);
+  const gpu=gpus.find(g=>g.name===gpuName);
+  if(!cpu||!gpu){
+    document.getElementById('explanation').innerHTML='<div class="bg-red-900/30 p-3 rounded">CPU or GPU not found.</div>';
+    return;
+  }
+
+  document.getElementById('cpuName').textContent=cpu.name;
+  document.getElementById('cpuExtra').textContent=`${cpu.cores?cpu.cores+'c/'+(cpu.threads||'')+'t ':''}${cpu.boost_clock?cpu.boost_clock+' GHz':''}`;
+  document.getElementById('gpuName').textContent=gpu.name;
+  document.getElementById('gpuExtra').textContent=`${gpu.vram?gpu.vram+'GB VRAM':''} ${gpu.boost_clock?gpu.boost_clock+' MHz':''}`;
+  document.getElementById('cpuImage').src=resolveImagePath(cpu,'cpu');
+  document.getElementById('gpuImage').src=resolveImagePath(gpu,'gpu');
+  document.getElementById('resText').textContent=formatRes(res);
+
+  const cpuScore=Number(cpu.score||cpu.benchmark||0);
+  const gpuScore=Number(gpu.benchmark||gpu.score||0);
+  if(!cpuScore||!gpuScore){
+    document.getElementById('explanation').innerHTML='<div class="bg-yellow-900/30 p-3 rounded">Insufficient benchmark data.</div>';
+    return;
+  }
+
+  const basePixels=PIXELS['1080'];
+  const perRes=['1080','1440','2160'].map(key=>{
+    const scale=basePixels/PIXELS[key];
+    const scaledGPU=gpuScore*scale;
+    const bn=Math.abs(cpuScore-scaledGPU)/Math.max(cpuScore,scaledGPU)*100;
+    return {key,bn:Number(bn.toFixed(1)),scaledGPU};
+  });
+
+  const selected=perRes.find(p=>p.key===res)||perRes[0];
+  const bottleneck=selected.bn;
+  const cause=selected.scaledGPU<cpuScore?'GPU':'CPU';
+  const sorted=[...perRes].sort((a,b)=>b.bn-a.bn);
+  const most=sorted[0],least=sorted[sorted.length-1];
+
+  const banner=document.getElementById('banner');
+  banner.classList.remove('hidden');
+  banner.style.background=cause==='GPU'?'linear-gradient(180deg,#fdecea,#fef3f2)':'linear-gradient(180deg,#ecfdf5,#f0fdf4)';
+  banner.style.borderLeft=cause==='GPU'?'4px solid #f87171':'4px solid #34d399';
+
+  // 🔥 FIX: Color-coded resolutions
+  const resHTML = Object.keys(PIXELS)
+    .map(k => {
+      const r = perRes.find(r => r.key === k);
+      const isBottleneck = r.bn > 10; // adjust threshold if needed
+      const cls = isBottleneck ? "text-red-400 font-bold" : "text-green-400 font-bold";
+      return `<span class="${cls}">${formatRes(k)}</span>`;
+    })
+    .join(' ⭐ ');
+
+  banner.innerHTML=`<strong class="${cause==='GPU'?'text-red-600':'text-green-400'}">${cause==='GPU'?'⚠️ GPU bottleneck':'✅ CPU bottleneck'} detected at:</strong> ${resHTML}`;
+
+  document.getElementById('explanation').innerHTML=`<p>A <strong>${cause} bottleneck</strong> means the <strong>${cause==='GPU'?'graphics card':'processor'}</strong> is limiting at ${formatRes(selected.key)}. Estimated mismatch: <strong>${bottleneck.toFixed(1)}%</strong>.</p>`;
+  document.getElementById('resList').innerHTML=`<div class="bg-white/5 p-3 rounded"><div class="text-xs text-gray-300 mb-2">Most affected</div><div class="font-semibold">${formatRes(most.key)} — ${most.bn}%</div><div class="mt-3 text-xs text-gray-300 mb-2">Least affected</div><div class="font-semibold">${formatRes(least.key)} — ${least.bn}%</div></div>`;
+
+  const fg=document.getElementById('fgCircle');
+  const pct=Math.min(100,Math.max(0,bottleneck));
+  const C=2*Math.PI*72;
+  const offset=C*(1-pct/100);
+  let strokeColor='#34d399';if(pct>=30)strokeColor='#f43f5e';else if(pct>=10)strokeColor='#f59e0b';
+  fg.setAttribute('stroke',strokeColor);fg.setAttribute('stroke-dasharray',C);fg.setAttribute('stroke-dashoffset',C);
+  requestAnimationFrame(()=>{fg.style.transition='stroke-dashoffset 900ms ease, stroke 300ms';fg.setAttribute('stroke-dashoffset',offset);});
+  document.getElementById('gaugePercent').textContent=pct.toFixed(1)+'%';
+  document.getElementById('causeBox').innerHTML=`<div class="text-sm">Main bottleneck: <strong class="${cause==='GPU'?'text-red-400':'text-green-400'}">${cause}</strong></div>`;
+}
+window.addEventListener('DOMContentLoaded',run);
+</script>
+
+</body>
+</html>

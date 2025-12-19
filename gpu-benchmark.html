@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AMdigitech | GPU Benchmark</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Compare GPU benchmarks and performance metrics. Find the best graphics card for your needs with our comprehensive GPU database.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+    /* --- New site visuals --- */
+    .press-start { font-family: 'Orbitron', sans-serif; }
+    .body-font { font-family: 'Poppins', sans-serif; }
+
+    .neon-text {
+      text-shadow: 0 0 5px #3b82f6, 0 0 10px #3b82f6, 0 0 15px #3b82f6;
+      animation: flicker 1.5s infinite alternate;
+    }
+    @keyframes flicker {
+      0%,19%,21%,23%,25%,54%,56%,100% { text-shadow: 0 0 5px #3b82f6,0 0 10px #3b82f6,0 0 15px #3b82f6; }
+      20%,24%,55% { text-shadow: none; }
+    }
+
+    .btn-cyber { background: linear-gradient(45deg,#3b82f6,#8b5cf6); transition: all .25s; }
+    .btn-cyber:hover { transform: translateY(-2px); box-shadow: 0 0 15px #3b82f6; }
+    .btn-pink { background: linear-gradient(45deg,#ec4899,#f43f5e); transition: all .25s; }
+    .btn-pink:hover { transform: translateY(-2px); box-shadow: 0 0 15px #ec4899; }
+
+    .modal-box {
+      background: linear-gradient(145deg,#0f172a,#1e293b);
+      border: 1px solid #3b82f6;
+      box-shadow: 0 0 20px rgba(59,130,246,0.5);
+    }
+
+    .progress-banner {
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.25);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
+      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+    }
+
+    /* --- GPU card style: gray rounded square + fade-glow on hover --- */
+    .gpu-card {
+      background: rgba(40,40,48,0.5);
+      border-radius: 12px;
+      border: 1px solid rgba(59,130,246,0.08);
+      padding: 1rem;
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
+    }
+    .gpu-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(59,130,246,0.12), 0 0 20px rgba(139,92,246,0.06);
+      border-color: rgba(59,130,246,0.25);
+      background: rgba(40,40,48,0.62);
+    }
+
+    .gpu-name-link {
+      color: #60a5fa;
+      text-decoration: none;
+      transition: text-shadow .18s ease, color .18s ease;
+      border-radius: 6px;
+    }
+    .gpu-name-link:hover {
+      text-shadow: 0 0 8px #60a5fa;
+      color: #93c5fd;
+    }
+
+    /* fade helper classes */
+    .gpu-fade { transition: opacity .4s ease-in-out; }
+    .opacity-0 { opacity: 0; }
+    .opacity-100 { opacity: 1; }
+
+    /* suggestion item hover */
+    .suggestion-item { 
+      padding: .5rem .75rem; 
+      cursor: pointer; 
+      transition: background .12s; 
+    }
+    .suggestion-item:hover, 
+    .suggestion-item[aria-selected="true"] { 
+      background: rgba(59,130,246,0.2); 
+    }
+
+    /* skeleton loader */
+    .skeleton {
+      background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+      background-size: 200% 100%;
+      animation: loading 1.5s infinite;
+    }
+    @keyframes loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* spinner animation */
+    @keyframes adg-spin { to { transform: rotate(360deg); } }
+    .spinner { 
+      width: 40px; 
+      height: 40px; 
+      border: 3px solid rgba(255,255,255,0.18); 
+      border-top: 3px solid #3b82f6; 
+      border-radius: 50%; 
+      animation: adg-spin .7s linear infinite; 
+    }
+
+    /* ensure page scrollable on mobile */
+    body { min-height: 100vh; }
+
+    /* Error banner */
+    .error-banner {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-black via-[#0f0f1a] to-[#1a0025] text-white body-font min-h-screen flex flex-col">
+  <!-- Skip to content for accessibility -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-600 text-white px-4 py-2 rounded">Skip to content</a>
+
+  <!-- Navigation -->
+  <nav class="bg-black bg-opacity-80 backdrop-blur-md border-b border-blue-500/20 sticky top-0 z-40" role="navigation" aria-label="Main navigation">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <a href="index.html" class="no-underline">
+        <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 press-start cursor-pointer hover:opacity-80 transition">
+          AMdigitech
+        </span>
+      </a>
+      <div class="hidden md:flex space-x-6">
+        <a href="index.html" class="hover:text-blue-400 transition-colors">Home</a>
+        <a href="index.html" class="hover:text-blue-400 transition-colors">About</a>
+        <a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a>
+      </div>
+      <button class="md:hidden text-xl" aria-label="Toggle menu">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Work in Progress Banner -->
+  <div class="max-w-3xl mx-auto mt-6">
+    <div class="bg-yellow-500 text-black font-bold text-center py-2 px-4 rounded-xl shadow-lg animate-pulse">
+      ⚠️ Work in Progress — List May Be Incomplete!
+    </div>
+  </div>
+
+  <!-- External Link Warning Modal -->
+  <div id="linkWarningModal" class="fixed inset-0 flex items-center justify-center z-50 hidden opacity-0 transition-opacity duration-300 bg-black bg-opacity-80" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box p-6 rounded-lg max-w-md w-full mx-4">
+      <div class="flex items-center mb-4">
+        <i class="fas fa-exclamation-triangle text-yellow-400 text-2xl mr-3"></i>
+        <h2 id="modal-title" class="text-xl font-bold">Leaving AMdigitech</h2>
+      </div>
+      <p class="mb-2">You're about to visit an external website:</p>
+      <p id="modalLinkTarget" class="bg-gray-800 p-2 rounded break-all mb-4"></p>
+      <div class="flex justify-end gap-4">
+        <button id="cancelRedirect" class="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded transition">Cancel</button>
+        <button id="confirmRedirect" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded transition">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="main-content" class="flex-grow container mx-auto px-4 py-8">
+    <div class="text-center mb-10">
+      <h1 class="text-3xl md:text-5xl font-bold neon-text press-start mb-4">GPU Benchmark Comparison</h1>
+      <p class="text-gray-400 max-w-2xl mx-auto">Compare performance metrics between different GPUs to make informed decisions for your next upgrade</p>
+    </div>
+
+    <!-- Keyboard shortcuts hint -->
+    <div class="text-center mb-4 text-sm text-gray-500">
+      <kbd class="px-2 py-1 bg-gray-800 rounded">Ctrl+K</kbd> to search
+    </div>
+
+    <div class="mb-12 flex flex-col gap-6 items-center w-full max-w-4xl mx-auto">
+      <!-- Filters Row -->
+      <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="brandFilter" class="block text-blue-400 mb-2 text-sm font-medium">Filter by Brand</label>
+          <select id="brandFilter" class="px-4 py-3 bg-gray-900 border border-gray-700 rounded-lg text-white w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <option value="">All Brands</option>
+            <option value="NVIDIA">NVIDIA</option>
+            <option value="AMD">AMD</option>
+            <option value="Intel">Intel</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="sort" class="block text-blue-400 mb-2 text-sm font-medium">Sort By</label>
+          <select id="sort" class="px-4 py-3 bg-gray-900 border border-gray-700 rounded-lg text-white w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <option value="price-desc">Price: High → Low</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="perf-desc">Performance: High → Low</option>
+            <option value="perf-asc">Performance: Low → High</option>
+            <option value="date-desc">Newest → Oldest</option>
+            <option value="date-asc">Oldest → Newest</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Search GPUs Row -->
+      <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="relative">
+          <label for="searchInput1" class="block text-blue-400 mb-2 text-sm font-medium">Search GPU 1</label>
+          <input id="searchInput1" 
+                 type="text" 
+                 placeholder="e.g. RTX 4090"
+                 class="px-4 py-3 bg-gray-900 border border-gray-700 rounded-lg text-white w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                 autocomplete="off"
+                 role="combobox"
+                 aria-autocomplete="list"
+                 aria-expanded="false"
+                 aria-controls="suggestions1" />
+          <ul id="suggestions1" 
+              class="absolute z-10 bg-gray-900 border border-gray-700 rounded-lg mt-1 text-white w-full max-h-64 overflow-y-auto hidden shadow-lg"
+              role="listbox"></ul>
+        </div>
+
+        <div class="relative">
+          <label for="searchInput2" class="block text-blue-400 mb-2 text-sm font-medium">Search GPU 2</label>
+          <input id="searchInput2" 
+                 type="text" 
+                 placeholder="e.g. RX 7900 XTX"
+                 class="px-4 py-3 bg-gray-900 border border-gray-700 rounded-lg text-white w-full focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                 autocomplete="off"
+                 role="combobox"
+                 aria-autocomplete="list"
+                 aria-expanded="false"
+                 aria-controls="suggestions2" />
+          <ul id="suggestions2" 
+              class="absolute z-10 bg-gray-900 border border-gray-700 rounded-lg mt-1 text-white w-full max-h-64 overflow-y-auto hidden shadow-lg"
+              role="listbox"></ul>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap justify-center gap-4 mt-4">
+        <button id="compareButton" class="btn-cyber px-8 py-3 press-start rounded-lg font-medium">
+          <i class="fas fa-random mr-2"></i> Compare GPUs
+        </button>
+        <button id="resetButton" class="btn-pink px-8 py-3 press-start rounded-lg font-medium">
+          <i class="fas fa-redo mr-2"></i> Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="hidden flex justify-center py-8">
+      <div class="spinner"></div>
+    </div>
+
+    <!-- GPU List -->
+    <div id="gpuList" class="gpu-fade opacity-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <!-- Load more button will be injected here -->
+
+    <!-- SEO fallback content -->
+    <noscript>
+      <div class="container mx-auto px-4 py-8">
+        <h2 class="text-2xl mb-4">Popular GPUs</h2>
+        <p>JavaScript is required to view our full GPU database. Popular models include:</p>
+                <ul class="list-disc ml-6 mt-2">
+          <li>NVIDIA RTX 4090</li>
+          <li>NVIDIA RTX 4080</li>
+          <li>AMD RX 7900 XTX</li>
+          <li>NVIDIA RTX 4070 Ti</li>
+          <li>AMD RX 7900 XT</li>
+        </ul>
+      </div>
+    </noscript>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-black bg-opacity-80 border-t border-blue-500/20 px-6 py-12 text-white">
+    <div class="max-w-6xl mx-auto grid gap-10 md:grid-cols-3 text-center md:text-left">
+      <div>
+        <div class="flex items-center justify-center md:justify-start gap-3 mb-4">
+          <h2 class="text-xl font-bold press-start">AMdigitech</h2>
+        </div>
+        <p class="text-gray-400 mb-4">Your trusted source for GPU benchmarks and comparisons</p>
+      </div>
+      <div>
+        <h4 class="text-blue-400 text-lg mb-4 font-semibold">Navigation</h4>
+        <ul class="space-y-2">
+          <li><a href="index.html" class="hover:text-blue-400 transition-colors"><i class="fas fa-home mr-2"></i>Home</a></li>
+          <li><a href="index.html" class="hover:text-blue-400 transition-colors"><i class="fas fa-info-circle mr-2"></i>About</a></li>
+          <li><a href="credit.html" class="hover:text-blue-400 transition-colors"><i class="fas fa-award mr-2"></i>Credits</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-blue-400 text-lg mb-4 font-semibold">Contact</h4>
+        <ul class="space-y-3">
+          <li class="flex items-start">
+            <i class="fas fa-envelope mt-1 mr-3 text-gray-400"></i>
+            <a href="mailto:onevloth@gmail.com" class="hover:text-blue-400 transition-colors">onevloth@gmail.com</a>
+          </li>
+          <li class="flex items-start">
+            <i class="fab fa-discord mt-1 mr-3 text-gray-400"></i>
+            <a href="https://discord.gg/jJP3xcEs8d" target="_blank" rel="nofollow noopener noreferrer" class="hover:text-blue-400 transition-colors">Join our Discord</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Enhanced Script with all fixes -->
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // DOM Elements
+    const gpuList = document.getElementById("gpuList");
+    const brandFilter = document.getElementById("brandFilter");
+    const sortFilter = document.getElementById("sort");
+    const searchInput1 = document.getElementById("searchInput1");
+    const searchInput2 = document.getElementById("searchInput2");
+    const suggestions1 = document.getElementById("suggestions1");
+    const suggestions2 = document.getElementById("suggestions2");
+    const compareButton = document.getElementById("compareButton");
+    const resetButton = document.getElementById("resetButton");
+    const loadingSpinner = document.getElementById("loadingSpinner");
+
+    // Modal elements
+    const modal = document.getElementById("linkWarningModal");
+    const modalLinkTarget = document.getElementById("modalLinkTarget");
+    const cancelRedirect = document.getElementById("cancelRedirect");
+    const confirmRedirect = document.getElementById("confirmRedirect");
+    let pendingUrl = null;
+
+    // State
+    let gpus = [];
+    let displayedCount = 0;
+    const itemsPerPage = 12;
+    const MAX_VISIBLE = 50;
+    let isAnimating = false;
+    let currentPage = 1;
+
+    // Cache configuration
+    const CACHE_KEY = 'gpu_data_cache';
+    const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+
+    // Create load more button
+    const loadMoreButton = document.createElement("button");
+    loadMoreButton.textContent = "Load More";
+    loadMoreButton.className = "btn-cyber mx-auto mt-6 px-6 py-2 press-start block rounded-lg";
+    loadMoreButton.style.display = "none";
+
+    // === Browser Support Check ===
+    function checkBrowserSupport() {
+      const required = {
+        'Local Storage': typeof(Storage) !== 'undefined',
+        'Fetch API': typeof(fetch) !== 'undefined',
+        'ES6': typeof(Symbol) !== 'undefined'
+      };
+      
+      const unsupported = Object.entries(required)
+        .filter(([_, supported]) => !supported)
+        .map(([feature]) => feature);
+      
+      if (unsupported.length > 0) {
+        showError(`Your browser doesn't support: ${unsupported.join(', ')}. Please update your browser.`);
+        return false;
+      }
+      return true;
+    }
+
+    // === Error Handling ===
+    function showError(message, isRetryable = true) {
+      const errorHTML = `
+        <div class="text-center py-8">
+          <i class="fas fa-exclamation-triangle text-4xl text-yellow-400 mb-4"></i>
+          <p class="text-red-400 mb-4">${message}</p>
+          ${isRetryable ? `
+            <button onclick="location.reload()" class="btn-cyber px-4 py-2 rounded">
+              <i class="fas fa-redo mr-2"></i>Retry
+            </button>
+          ` : ''}
+        </div>
+      `;
+      gpuList.innerHTML = errorHTML;
+      loadingSpinner.classList.add("hidden");
+    }
+
+    // Global error handler
+    window.addEventListener('error', (e) => {
+      console.error('Global error:', e);
+      const errorBanner = document.createElement('div');
+      errorBanner.className = 'error-banner p-4 rounded-lg mb-4 text-center';
+      errorBanner.innerHTML = `
+        <i class="fas fa-exclamation-circle mr-2"></i>
+        Something went wrong. Please refresh the page.
+      `;
+      
+      const main = document.querySelector('main');
+      if (main && !document.querySelector('.error-banner')) {
+        main.insertBefore(errorBanner, main.firstChild);
+      }
+    });
+
+    // === Skeleton Loaders ===
+    function showSkeletonLoaders() {
+      const skeletonHTML = Array(6).fill('').map(() => `
+        <div class="gpu-card">
+          <div class="skeleton h-6 rounded w-3/4 mb-4"></div>
+          <div class="space-y-2">
+            <div class="skeleton h-4 rounded w-1/2"></div>
+            <div class="skeleton h-4 rounded w-2/3"></div>
+            <div class="skeleton h-4 rounded w-1/3"></div>
+            <div class="skeleton h-4 rounded w-1/2"></div>
+            <div class="skeleton h-4 rounded w-3/4"></div>
+          </div>
+        </div>
+      `).join('');
+      
+      gpuList.innerHTML = skeletonHTML;
+    }
+
+    // === Load GPU Data with Cache ===
+    async function loadGPUData() {
+      try {
+        // Check cache first
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          try {
+            const { data, timestamp } = JSON.parse(cached);
+            if (Date.now() - timestamp < CACHE_DURATION) {
+              console.log('Using cached GPU data');
+              return data;
+            }
+          } catch (e) {
+            console.warn('Cache parse error:', e);
+            localStorage.removeItem(CACHE_KEY);
+          }
+        }
+        
+        // Fetch fresh data
+        const response = await fetch("data/gpus.json");
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        
+        // Validate data
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error("Invalid GPU data format");
+        }
+        
+        // Store in cache
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({
+            data,
+            timestamp: Date.now()
+          }));
+        } catch (e) {
+          console.warn('Cache storage failed:', e);
+        }
+        
+        return data;
+      } catch (error) {
+        throw error;
+      }
+    }
+
+    // === Sorting and Filtering ===
+    function getFilteredSortedList() {
+      const selectedBrand = brandFilter.value;
+      let list = selectedBrand ? gpus.filter(g => g.brand === selectedBrand) : [...gpus];
+      const sortBy = sortFilter.value;
+
+      return list.slice().sort((a, b) => {
+        switch (sortBy) {
+          case "price-desc": return (b.price ?? 0) - (a.price ?? 0);
+          case "price-asc": return (a.price ?? 0) - (b.price ?? 0);
+          case "perf-desc": return (b.benchmark ?? 0) - (a.benchmark ?? 0);
+          case "perf-asc": return (a.benchmark ?? 0) - (b.benchmark ?? 0);
+          case "date-desc": return new Date(b.release_date || 0) - new Date(a.release_date || 0);
+          case "date-asc": return new Date(a.release_date || 0) - new Date(b.release_date || 0);
+          default: return (b.benchmark ?? 0) - (a.benchmark ?? 0);
+        }
+      });
+    }
+
+    // === Create GPU Element with Accessibility ===
+    function createGPUElement(gpu) {
+      const currentYear = new Date().getFullYear();
+      const value = (gpu.price && gpu.benchmark) ? (gpu.benchmark / gpu.price).toFixed(2) : "N/A";
+      const yearsOld = gpu.release_date ? (currentYear - parseInt(gpu.release_date, 10)) : "N/A";
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "gpu-card block gpu-fade opacity-0";
+      wrapper.setAttribute('role', 'article');
+      wrapper.setAttribute('aria-label', `GPU: ${gpu.name}`);
+
+      wrapper.innerHTML = `
+        <div class="flex justify-between items-start gap-4">
+          <div class="flex-1 pr-2">
+            <h2 class="text-xl mb-2">
+              <a href="${gpu.url || '#'}" 
+                 target="_blank" 
+                 rel="nofollow noopener noreferrer" 
+                 class="gpu-name-link"
+                 aria-label="View ${gpu.name} details (opens in new tab)">
+                ${gpu.name}
+              </a>
+            </h2>
+            <p class="text-sm"><strong>Brand:</strong> ${gpu.brand ?? "N/A"}</p>
+            <p class="text-sm"><strong>VRAM:</strong> ${gpu.vram ?? "N/A"} GB</p>
+            <p class="text-sm"><strong>Base Clock:</strong> ${gpu.base_clock ?? "N/A"} MHz</p>
+            <p class="text-sm"><strong>Boost Clock:</strong> ${gpu.boost_clock ?? "N/A"} MHz</p>
+            <p class="text-sm"><strong>TDP:</strong> ${gpu.tdp ?? "N/A"} W</p>
+            <p class="text-sm"><strong>Benchmark:</strong> ${gpu.benchmark ?? "N/A"} pts</p>
+            <p class="text-sm"><strong>Price:</strong> ${gpu.price ? '$' + gpu.price : 'N/A'}</p>
+            <p class="text-sm"><strong>Value:</strong> ${value} pts/$</p>
+            <p class="text-sm"><strong>Release Age:</strong> ${yearsOld} years</p>
+          </div>
+          ${gpu.image ? `
+            <div class="w-32 h-32 overflow-hidden flex-shrink-0">
+              <img src="${gpu.image}" 
+                   alt="${gpu.name}" 
+                   class="object-contain w-full h-full gpu-image-link" 
+                   loading="lazy" 
+                   data-link="${gpu.url || ''}">
+            </div>
+          ` : ""}
+        </div>
+      `;
+      return wrapper;
+    }
+
+    // === Render GPUs with Virtual Scrolling ===
+    function renderGPUs(reset = true) {
+      if (!gpus || isAnimating) return;
+      
+      const sorted = getFilteredSortedList();
+      
+      if (reset) {
+        currentPage = 1;
+        displayedCount = 0;
+        
+        // Show loading
+        loadingSpinner.classList.remove("hidden");
+        
+        // Fade out existing items
+        const existing = Array.from(gpuList.children);
+        if (existing.length > 0) {
+          isAnimating = true;
+          existing.forEach((el, i) => {
+            setTimeout(() => {
+              el.classList.remove("opacity-100");
+              el.classList.add("opacity-0");
+            }, i * 20);
+          });
+          
+          setTimeout(() => {
+            gpuList.innerHTML = "";
+            appendGPUs(sorted.slice(0, itemsPerPage));
+            loadingSpinner.classList.add("hidden");
+            isAnimating = false;
+          }, 350 + existing.length * 20);
+        } else {
+          setTimeout(() => {
+            appendGPUs(sorted.slice(0, itemsPerPage));
+            loadingSpinner.classList.add("hidden");
+            isAnimating = false;
+          }, 100);
+        }
+      } else {
+        // Load more
+        const start = displayedCount;
+        const end = Math.min(start + itemsPerPage, sorted.length);
+        appendGPUs(sorted.slice(start, end));
+      }
+      
+      // Update load more button
+      updateLoadMoreButton(sorted.length);
+    }
+
+    // === Append GPUs to List ===
+    function appendGPUs(gpusToAdd) {
+      gpusToAdd.forEach((gpu, idx) => {
+        const el = createGPUElement(gpu);
+        gpuList.appendChild(el);
+        
+        setTimeout(() => {
+          el.classList.remove("opacity-0");
+          el.classList.add("opacity-100");
+        }, 30 * idx + 20);
+      });
+      
+      displayedCount += gpusToAdd.length;
+      
+      // Remove old items if too many
+      if (gpuList.children.length > MAX_VISIBLE) {
+        const toRemove = gpuList.children.length - MAX_VISIBLE;
+        for (let i = 0; i < toRemove; i++) {
+          gpuList.removeChild(gpuList.firstChild);
+        }
+      }
+    }
+
+    // === Load More Button Management ===
+    function updateLoadMoreButton(totalCount) {
+      if (displayedCount < totalCount) {
+        if (!gpuList.parentNode.contains(loadMoreButton)) {
+          gpuList.parentNode.appendChild(loadMoreButton);
+        }
+        loadMoreButton.style.display = "block";
+      } else {
+        loadMoreButton.style.display = "none";
+      }
+    }
+
+    loadMoreButton.addEventListener("click", () => renderGPUs(false));
+
+    // === Autocomplete with    // === Autocomplete with Accessibility ===
+    function setupAutocomplete(input, suggestionBox) {
+      let selectedIndex = -1;
+      let matches = [];
+      
+      // Set ARIA attributes
+      input.setAttribute('role', 'combobox');
+      input.setAttribute('aria-autocomplete', 'list');
+      input.setAttribute('aria-expanded', 'false');
+      suggestionBox.setAttribute('role', 'listbox');
+      
+      input.addEventListener("input", () => {
+        const term = input.value.trim().toLowerCase();
+        suggestionBox.innerHTML = "";
+        selectedIndex = -1;
+        matches = [];
+
+        if (!term) {
+          suggestionBox.classList.add("hidden");
+          input.setAttribute('aria-expanded', 'false');
+          return;
+        }
+
+        matches = gpus.filter(g => g.name.toLowerCase().includes(term));
+        if (matches.length === 0) {
+          suggestionBox.classList.add("hidden");
+          input.setAttribute('aria-expanded', 'false');
+          return;
+        }
+
+        matches.forEach((gpu, i) => {
+          const li = document.createElement("li");
+          li.textContent = gpu.name;
+          li.className = "suggestion-item";
+          li.setAttribute('role', 'option');
+          li.setAttribute('id', `${suggestionBox.id}-item-${i}`);
+          li.dataset.index = i;
+          
+          li.addEventListener("click", () => {
+            input.value = gpu.name;
+            suggestionBox.classList.add("hidden");
+            input.setAttribute('aria-expanded', 'false');
+          });
+          
+          suggestionBox.appendChild(li);
+        });
+
+        suggestionBox.classList.remove("hidden");
+        input.setAttribute('aria-expanded', 'true');
+      });
+
+      input.addEventListener("keydown", (e) => {
+        const items = suggestionBox.querySelectorAll("li");
+        
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (items.length > 0) {
+            selectedIndex = (selectedIndex + 1) % items.length;
+            highlightItem(items, selectedIndex);
+            input.setAttribute('aria-activedescendant', items[selectedIndex].id);
+          }
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (items.length > 0) {
+            selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+            highlightItem(items, selectedIndex);
+            input.setAttribute('aria-activedescendant', items[selectedIndex].id);
+          }
+        } else if (e.key === "Enter" && selectedIndex >= 0) {
+          e.preventDefault();
+          input.value = items[selectedIndex].textContent;
+          suggestionBox.classList.add("hidden");
+          input.setAttribute('aria-expanded', 'false');
+        } else if (e.key === "Escape") {
+          suggestionBox.classList.add("hidden");
+          input.setAttribute('aria-expanded', 'false');
+          selectedIndex = -1;
+        }
+      });
+
+      // Close on outside click
+      document.addEventListener("click", (e) => {
+        if (!suggestionBox.contains(e.target) && e.target !== input) {
+          suggestionBox.classList.add("hidden");
+          input.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      function highlightItem(items, index) {
+        items.forEach((item, i) => {
+          item.setAttribute('aria-selected', i === index ? 'true' : 'false');
+        });
+      }
+    }
+
+    // === External Link Modal ===
+    document.body.addEventListener("click", (e) => {
+      const anchor = e.target.closest("a.gpu-name-link");
+      const image = e.target.closest("img.gpu-image-link");
+
+      if (image && image.dataset.link) {
+        e.preventDefault();
+        pendingUrl = image.dataset.link;
+      } else if (anchor && anchor.href && anchor.target === "_blank") {
+        e.preventDefault();
+        pendingUrl = anchor.href;
+      }
+
+      if (pendingUrl && pendingUrl !== '#') {
+        modalLinkTarget.textContent = pendingUrl;
+        modal.classList.remove("hidden");
+        setTimeout(() => modal.classList.add("opacity-100"), 10);
+      }
+    });
+
+    cancelRedirect.addEventListener("click", () => {
+      modal.classList.remove("opacity-100");
+      setTimeout(() => {
+        modal.classList.add("hidden");
+        pendingUrl = null;
+      }, 300);
+    });
+
+    confirmRedirect.addEventListener("click", () => {
+      if (pendingUrl) {
+        window.open(pendingUrl, "_blank", "noopener,noreferrer");
+        modal.classList.remove("opacity-100");
+        setTimeout(() => {
+          modal.classList.add("hidden");
+          pendingUrl = null;
+        }, 300);
+      }
+    });
+
+    // === Compare and Reset ===
+    compareButton.addEventListener("click", () => {
+      const name1 = searchInput1.value.trim();
+      const name2 = searchInput2.value.trim();
+      
+      if (!name1 || !name2) {
+        const errorMsg = document.createElement("div");
+        errorMsg.className = "text-red-400 text-center mt-4";
+        errorMsg.textContent = "Please enter both GPU names.";
+        compareButton.parentNode.appendChild(errorMsg);
+        setTimeout(() => errorMsg.remove(), 3000);
+        return;
+      }
+      
+      window.location.href = `compare.html?gpu1=${encodeURIComponent(name1)}&gpu2=${encodeURIComponent(name2)}`;
+    });
+
+    resetButton.addEventListener("click", () => {
+      searchInput1.value = "";
+      searchInput2.value = "";
+      brandFilter.value = "";
+      sortFilter.value = "perf-desc";
+      renderGPUs(true);
+    });
+
+    // === Filter and Sort Events ===
+    brandFilter.addEventListener("change", () => renderGPUs(true));
+    sortFilter.addEventListener("change", () => renderGPUs(true));
+
+    // === Keyboard Shortcuts ===
+    document.addEventListener('keydown', (e) => {
+      // Ctrl/Cmd + K to focus search
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        searchInput1.focus();
+      }
+      
+      // Escape to close modal
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        cancelRedirect.click();
+      }
+    });
+
+    // === Initialize ===
+    if (checkBrowserSupport()) {
+      showSkeletonLoaders();
+      setupAutocomplete(searchInput1, suggestions1);
+      setupAutocomplete(searchInput2, suggestions2);
+      
+      loadGPUData()
+        .then(data => {
+          gpus = data;
+          renderGPUs(true);
+        })
+        .catch(err => {
+          console.error("ERROR loading GPU data:", err);
+          showError("Failed to load GPU data. Please check your connection and try again.");
+        });
+    }
+  });
+  </script>
+</body>
+</html>

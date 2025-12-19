@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPU Comparison Tool | AmDigitech</title>
+  <meta name="description" content="Compare CPU specifications, clock speeds, cache sizes and value side by side with our interactive comparison tool.">
+  <meta property="og:title" content="CPU Comparison Tool | AmDigitech">
+  <meta property="og:description" content="Compare processor specifications and performance metrics side by side.">
+  <meta property="og:type" content="website">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500;700&display=swap');
+
+    body { font-family: 'Roboto', sans-serif; }
+    .press-start { font-family: 'Orbitron', sans-serif; }
+
+    .neon-text {
+      text-shadow: 0 0 5px #00f, 0 0 10px #00f, 0 0 15px #00f, 0 0 20px #00f;
+      color: #fff;
+    }
+
+    .btn-cyber {
+      background: linear-gradient(45deg, #6e00ff, #ff00aa);
+      border: none;
+      color: white;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-radius: 0;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .btn-cyber:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(110, 0, 255, 0.4);
+    }
+    .btn-cyber::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: 0.5s;
+    }
+    .btn-cyber:hover::before { left: 100%; }
+
+    .cpu-card {
+      background: rgba(30, 30, 40, 0.8);
+      border: 1px solid rgba(110, 0, 255, 0.3);
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    .cpu-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(110, 0, 255, 0.3);
+      border-color: rgba(110, 0, 255, 0.7);
+    }
+
+    .chart-wrapper {
+      background: rgba(20, 20, 30, 0.8);
+      border: 1px solid rgba(110, 0, 255, 0.2);
+      border-radius: 10px;
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+    }
+    .chart-wrapper:hover {
+      box-shadow: 0 5px 15px rgba(110, 0, 255, 0.2);
+      border-color: rgba(110, 0, 255, 0.5);
+    }
+
+    .spec-item { border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding: 8px 0; }
+    .spec-item:last-child { border-bottom: none; }
+
+    .progress-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #6e00ff, #ff00aa); }
+
+    .winner-badge {
+      background: linear-gradient(45deg, #6e00ff, #ff00aa);
+      color: white; padding: 2px 8px; border-radius: 12px;
+      font-size: 12px; font-weight: bold; margin-left: 8px;
+    }
+
+    /* Fix chart heights */
+    #clockChart, #valueChart {
+      min-height: 300px !important;
+      height: 300px !important;
+    }
+    #cacheChartA, #cacheChartB {
+      min-height: 300px !important;
+      height: 300px !important;
+    }
+    .chart-wrapper {
+      min-height: 300px;
+    }
+
+    @media (max-width: 768px) { .chart-wrapper { padding: 15px; } }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-black via-[#0f0f1a] to-[#1a0025] text-white min-h-screen">
+  <!-- Navigation -->
+  <nav class="bg-black bg-opacity-80 backdrop-blur-md border-b border-blue-500/20 sticky top-0 z-40">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <a href="index.html" class="no-underline">
+        <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 press-start cursor-pointer hover:opacity-80 transition">
+          AMdigitech
+        </span>
+      </a>
+      <div class="hidden md:flex space-x-6">
+        <a href="index.html" class="hover:text-blue-400 transition-colors">Home</a>
+        <a href="about.html" class="hover:text-blue-400 transition-colors">About</a>
+        <a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a>
+      </div>
+      <button class="md:hidden text-xl" aria-label="Toggle Menu" id="menuToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden flex-col px-4 py-3 bg-black bg-opacity-90 space-y-2 md:hidden">
+      <a href="index.html" class="hover:text-blue-400 transition-colors">Home</a>
+      <a href="about.html" class="hover:text-blue-400 transition-colors">About</a>
+      <a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a>
+    </div>
+  </nav>
+
+  <div class="container mx-auto px-4 py-10">
+    <!-- Header -->
+    <header class="mb-12 text-center">
+      <h1 class="text-4xl md:text-5xl neon-text press-start mb-3">CPU Comparison Tool</h1>
+      <p class="text-gray-400 max-w-2xl mx-auto">Compare processors side by side with clock speeds, cache distribution, and performance metrics</p>
+    </header>
+
+    <!-- Status Message -->
+    <div id="statusMsg" class="text-sm text-red-400 text-center mb-4"></div>
+    
+    <!-- Loading Indicator -->
+    <div id="loadingIndicator" class="hidden flex justify-center items-center my-8">
+      <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
+    </div>
+
+    <!-- CPU Selectors -->
+    <section class="chart-wrapper p-6 mb-8">
+      <h2 class="text-2xl neon-text mb-6 flex items-center justify-center gap-2">
+        <i class="fas fa-microchip"></i> Select CPUs for Comparison
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <label>
+          <span class="text-sm opacity-80">CPU A</span>
+          <select id="cpuA" class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-600"></select>
+        </label>
+        <label>
+          <span class="text-sm opacity-80">CPU B</span>
+          <select id="cpuB" class="mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-600"></select>
+        </label>
+        <button id="swapBtn" class="btn-cyber px-6 py-2 press-start flex items-center justify-center gap-2">
+          <i class="fas fa-exchange-alt"></i> Swap A ↔ B
+        </button>
+      </div>
+    </section>
+
+    <!-- CPU Cards -->
+    <div id="cpuCards" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+      <!-- CPU cards will be generated by JS -->
+    </div>
+
+    <!-- Quick Stats -->
+    <div id="quickStats" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+      <div class="bg-gray-900 p-4 rounded border border-gray-800 text-center">
+        <div class="text-gray-400 mb-1">Performance</div>
+        <div class="text-2xl font-bold">-</div>
+      </div>
+      <div class="bg-gray-900 p-4 rounded border border-gray-800 text-center">
+        <div class="text-gray-400 mb-1">Price</div>
+        <div class="text-2xl font-bold">-</div>
+      </div>
+      <div class="bg-gray-900 p-4 rounded border border-gray-800 text-center">
+        <div class="text-gray-400 mb-1">TDP</div>
+        <div class="text-2xl font-bold">-</div>
+      </div>
+      <div class="bg-gray-900 p-4 rounded border border-gray-800 text-center">
+        <div class="text-gray-400 mb-1">Value</div>
+        <div class="text-2xl font-bold">-</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <section class="chart-wrapper p-6 mb-8">
+      <h2 class="text-2xl neon-text mb-6 flex items-center justify-center gap-2">
+        <i class="fas fa-tachometer-alt"></i> Clock Speeds (GHz)
+      </h2>
+      <canvas id="clockChart" class="w-full" style="min-height: 300px;"></canvas>
+    </section>
+
+    <section class="chart-wrapper p-6 mb-8">
+      <h2 class="text-2xl neon-text mb-6 flex items-center justify-center gap-2">
+        <i class="fas fa-memory"></i> Cache Distribution (KB)
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+          <h3 id="cacheTitleA" class="font-medium mb-2 text-center text-purple-400">CPU A</h3>
+          <canvas id="cacheChartA" class="w-full" style="min-height: 300px;"></canvas>
+        </div>
+        <div>
+          <h3 id="cacheTitleB" class="font-medium mb-2 text-center text-purple-400">CPU B</h3>
+          <canvas id="cacheChartB" class="w-full" style="min-height: 300px;"></canvas>
+        </div>
+      </div>
+      <div id="cacheDelta" class="mt-4 text-sm opacity-90 text-center"></div>
+    </section>
+
+    <section class="chart-wrapper p-6 mb-8">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl neon-text flex items-center gap-2">
+          <i class="fas fa-dollar-sign"></i> Value: Performance per Dollar
+        </h2>
+        <button id="toggleSort" class="bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-lg text-sm transition-colors">
+          <i class="fas fa-sort"></i> Toggle Sort
+        </button>
+      </div>
+      <canvas id="valueChart" class="w-full" style="min-height: 300px;"></canvas>
+      <div id="priceInfo" class="text-sm text-gray-400 mt-3 text-center"></div>
+    </section>
+
+    <!-- Detailed Specifications -->
+    <div class="chart-wrapper p-6 mb-8">
+      <h2 class="text-2xl neon-text mb-6 flex items-center justify-center gap-2">
+        <i class="fas fa-info-circle"></i> Detailed Specifications
+      </h2>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="border-b border-gray-800">
+              <th class="text-left py-3 px-4">Specification</th>
+              <th class="text-right py-3 px-4" id="specHeaderA">CPU A</th>
+              <th class="text-right py-3 px-4" id="specHeaderB">CPU B</th>
+            </tr>
+          </thead>
+          <tbody id="specsTable">
+            <tr class="border-b border-gray-800">
+              <td class="py-3 px-4">Brand</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+            <tr class="border-b border-gray-800">
+              <td class="py-3 px-4">Cores / Threads</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+            <tr class="border-b border-gray-800">
+              <td class="py-3 px-4">Base Clock</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+            <tr class="border-b border-gray-800">
+              <td class="py-3 px-4">Boost Clock</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+            <tr class="border-b border-gray-800">
+              <td class="py-3 px-4">TDP</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4">Release Date</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row justify-center gap-4 mt-10">
+      <a href="cpu-benchmark.html" class="btn-cyber px-6 py-3 press-start flex items-center justify-center gap-2">
+        <i class="fas fa-arrow-left"></i> Back to CPU Rankings
+      </a>
+      <button aria-label="Share Comparison" class="bg-gray-800 hover:bg-gray-700 px-6 py-3 flex items-center justify-center gap-2 transition-colors">
+        <i class="fas fa-share-alt"></i> Share Comparison
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-[#0e0e10] border-t border-gray-800 mt-24 px-6 py-16">
+    <div class="max-w-6xl mx-auto grid gap-10 md:grid-cols-4 text-center md:text-left">
+      <div>
+        <div class="flex items-center justify-center md:justify-start gap-2 mb-3">
+          <h2 class="text-lg font-bold text-white">AmDigitech</h2>
+        </div>
+        <p class="text-gray-400">Your trusted source for hardware comparisons and tech insights.</p>
+        <div class="flex gap-4 mt-4 justify-center md:justify-start">
+          <a href="https://www.youtube.com/@OneVloth" class="text-gray-400 hover:text-white"><i class="fab fa-youtube"></i></a>
+          <a href="https://discord.gg/jJP3xcEs8d" class="text-gray-400 hover:text-white"><i class="fab fa-discord"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="text-white text-lg mb-4 font-semibold">Navigation</h4>
+        <ul class="space-y-2">
+          <li><a href="index.html" class="text-gray-400 hover:text-purple-400 transition-colors">Home</a></li>
+          <li><a href="gpu-benchmark.html" class="text-gray-400 hover:text-purple-400 transition-colors">GPU Rankings</a></li>
+          <li><a href="cpu-comparison.html" class="text-gray-400 hover:text-purple-400 transition-colors">CPU Comparisons</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white text-lg mb-4 font-semibold">Contact</h4>
+        <ul class="space-y-2">
+          <li class="text-gray-400"><i class="fas fa-envelope mr-2"></i> <a href="mailto:onevloth@gmail.com" class="hover:text-purple-400 transition-colors">onevloth@gmail.com</a></li>
+          <li class="text-gray-400"><i class="fab fa-discord mr-2"></i> <a href="https://discord.gg/jJP3xcEs8d" target="_blank" class="hover:text-purple-400 transition-colors">Join Server</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="scripts/cpu_charts.js" defer></script>
+  <script src="scripts/compare_cpu.js" defer></script>
+</body>
+</html>

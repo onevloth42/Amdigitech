@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMdigitech | PC Build & Bottleneck</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap');
+  .press-start { font-family: 'Orbitron', sans-serif; }
+  .body-font { font-family: 'Poppins', sans-serif; }
+  .neon-text { text-shadow: 0 0 5px #3b82f6,0 0 10px #3b82f6,0 0 15px #3b82f6; }
+  body { min-height: 100vh; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-black via-[#0f0f1a] to-[#1a0025] text-white body-font min-h-screen flex flex-col">
+
+  <!-- nav -->
+  <nav class="bg-black bg-opacity-80 backdrop-blur-md border-b border-blue-500/20 sticky top-0 z-40">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <a href="index.html" class="no-underline">
+        <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 press-start">
+          AMdigitech
+        </span>
+      </a>
+      <div class="hidden md:flex space-x-6">
+        <a href="index.html" class="hover:text-blue-400 transition-colors">Home</a>
+        <a href="index.html" class="hover:text-blue-400 transition-colors">About</a>
+        <a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- main -->
+  <main class="container mx-auto px-4 py-12 flex-grow relative z-10">
+
+    <!-- Bottleneck Section -->
+    <h1 class="text-3xl neon-text press-start text-center mb-6">⚡ Bottleneck Analysis</h1>
+    <div id="bottleneckContainer" class="bg-gray-900 bg-opacity-50 border border-blue-500/30 backdrop-blur-md rounded-xl p-6 flex flex-col md:flex-row items-center gap-6 mb-10">
+      <div class="flex-1 text-center md:text-left">
+        <h2 class="text-xl font-bold neon-text mb-2" id="bnCpuName">CPU: —</h2>
+        <h2 class="text-xl font-bold neon-text mb-2" id="bnGpuName">GPU: —</h2>
+        <p class="text-gray-300" id="bnRes">Resolution: —</p>
+        <p class="mt-2 text-sm" id="bnBanner"></p>
+      </div>
+      <div class="w-36 h-36 relative">
+        <svg class="w-full h-full" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="40" stroke="#222" stroke-width="10" fill="none"/>
+          <circle id="bnCircle" cx="50" cy="50" r="40" stroke="#f43f5e" stroke-width="10" fill="none"
+                  stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round"/>
+        </svg>
+        <div id="bnPercent" class="absolute inset-0 flex items-center justify-center text-lg font-bold text-white">0%</div>
+      </div>
+    </div>
+
+    <!-- PC Build Summary -->
+    <h1 class="text-3xl neon-text press-start text-center mb-10">🖥️ PC Build Summary</h1>
+    <div id="summaryContainer" class="space-y-8 max-w-4xl mx-auto"></div>
+<!-- Estimated Gaming Performance with Bottleneck -->
+<h1 class="text-3xl neon-text press-start text-center my-10">🎮 Estimated Gaming Performance</h1>
+<div id="fpsEstimateContainer" class="max-w-4xl mx-auto space-y-4"></div>
+
+<script>
+async function renderEstimatedFPSWithBottleneck() {
+    const params = (function(){
+        const p = {};
+        const queryString = window.location.search.substring(1);
+        const pairs = queryString.split("&");
+        for (const pair of pairs) {
+            const [key, value] = pair.split("=");
+            if(key) p[decodeURIComponent(key)] = decodeURIComponent((value||"").replace(/\+/g, " "));
+        }
+        return p;
+    })();
+
+    const cpuName = params.cpus;
+    const gpuName = params.gpus;
+    const res = params.res || "1080";
+    if (!cpuName || !gpuName) return;
+
+    let cpus = [], gpus = [];
+    try {
+        cpus = await fetch("data/cpus.json").then(r => r.json());
+        gpus = await fetch("data/gpus.json").then(r => r.json());
+    } catch { console.error("Failed to load CPU or GPU data"); return; }
+
+    const cpu = cpus.find(c => c.name === cpuName);
+    const gpu = gpus.find(g => g.name === gpuName);
+    if (!cpu || !gpu) return;
+
+    const cpuScore = Number(cpu.score || cpu.benchmark || 0);
+    const gpuScore = Number(gpu.benchmark || gpu.score || 0);
+    if (!cpuScore || !gpuScore) return;
+
+    // Calculate bottleneck percentage
+    let bnPercent = Math.abs(cpuScore - gpuScore) / Math.max(cpuScore, gpuScore) * 100;
+    bnPercent = Math.min(100, Math.max(0, bnPercent.toFixed(1)));
+
+    const resolutions = { "1080p": 1.0, "1440p": 0.85, "4k": 0.7 };
+    let selectedResolution = "1080p";
+
+    const games = [
+      { name: "Counter-Strike 2", logo: "cs2.png", minScore: 6000, recScore: 10000, baseFPS: 200 },
+      { name: "Grounded 2", logo: "grounded2.png", minScore: 9000, recScore: 16000, baseFPS: 90 },
+      { name: "PUBG: Battlegrounds", logo: "pubg.png", minScore: 11000, recScore: 18000, baseFPS: 100 },
+      { name: "Dead by Daylight", logo: "dbd.svg", minScore: 8000, recScore: 12000, baseFPS: 75 }
+    ];
+
+    const container = document.getElementById("fpsEstimateContainer");
+    container.innerHTML = `
+      <div id="resToggleFPS" class="flex justify-center gap-4 mb-6"></div>
+      <div id="fpsListEstimate"></div>
+    `;
+
+    const resToggle = document.getElementById("resToggleFPS");
+    Object.keys(resolutions).forEach(res => {
+        const btn = document.createElement("button");
+        btn.className = `px-4 py-2 rounded transition-all ${res === selectedResolution ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`;
+        btn.textContent = res.toUpperCase();
+        btn.onclick = () => { selectedResolution = res; renderFPS(); };
+        resToggle.appendChild(btn);
+    });
+
+    function renderFPS() {
+        resToggle.querySelectorAll("button").forEach(btn => {
+            btn.className = `px-4 py-2 rounded transition-all ${btn.textContent.toLowerCase() === selectedResolution ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`;
+        });
+
+        const scale = resolutions[selectedResolution] || 1;
+        const listHtml = games.map(game => {
+            const minScore = Number(game.minScore) || 0;
+            const recScore = Number(game.recScore) || 1;
+            const baseScore = (minScore + recScore) / 2 || 1;
+            const baseFPS = Number(game.baseFPS) || 60;
+            const gpuBench = Number(gpu.benchmark) || 0;
+
+            // Calculate FPS and apply bottleneck reduction
+            let fps = Math.max(1, Math.round((gpuBench / baseScore) * baseFPS * scale));
+            fps = Math.round(fps * (1 - bnPercent / 100)); // Apply bottleneck
+
+            return `
+              <div class="fps-item p-4 rounded flex justify-between items-center bg-gray-800 bg-opacity-50 border border-blue-500/20">
+                <div class="flex-1 flex items-center gap-4">
+                  <img src="assets/logos/${game.logo}" alt="${game.name}" class="w-10 h-10 object-contain" onerror="this.style.display='none'">
+                  <div>
+                    <div class="font-medium">${game.name}</div>
+                    <div class="text-sm text-gray-400">@ ${selectedResolution} | Bottleneck: ${bnPercent}%</div>
+                  </div>
+                </div>
+                <div class="text-xl font-bold text-green-400">${fps} FPS</div>
+              </div>`;
+        }).join("");
+
+        document.getElementById("fpsListEstimate").innerHTML = listHtml;
+    }
+
+    renderFPS();
+}
+
+document.addEventListener("DOMContentLoaded", () => renderEstimatedFPSWithBottleneck());
+</script>
+
+  </main>
+
+  <!-- footer -->
+  <footer class="bg-black bg-opacity-80 border-t border-blue-500/20 px-6 py-12 text-white mt-auto">
+    <div class="max-w-6xl mx-auto grid gap-10 md:grid-cols-3 text-center md:text-left">
+      <div>
+        <h2 class="text-xl font-bold press-start mb-4">AMdigitech</h2>
+        <p class="text-gray-400">Your trusted source for GPU & PC benchmarks</p>
+      </div>
+      <div>
+        <h4 class="text-blue-400 text-lg mb-4 font-semibold">Navigation</h4>
+        <ul class="space-y-2">
+          <li><a href="index.html" class="hover:text-blue-400 transition-colors">Home</a></li>
+          <li><a href="index.html" class="hover:text-blue-400 transition-colors">About</a></li>
+          <li><a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-blue-400 text-lg mb-4 font-semibold">Contact</h4>
+        <ul class="space-y-3">
+          <li><a href="mailto:onevloth@gmail.com" class="hover:text-blue-400 transition-colors">onevloth@gmail.com</a></li>
+          <li><a href="https://discord.gg/jJP3xcEs8d" target="_blank" rel="nofollow noopener noreferrer" class="hover:text-blue-400 transition-colors">Join our Discord</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+<script>
+// Parse query string
+function getQueryParams() {
+    const params = {};
+    const queryString = window.location.search.substring(1);
+    const pairs = queryString.split("&");
+    for (const pair of pairs) {
+        const [key, value] = pair.split("=");
+        if(key) params[decodeURIComponent(key)] = decodeURIComponent((value||"").replace(/\+/g, " "));
+    }
+    return params;
+}
+
+// Bottleneck calculation
+async function renderBottleneck() {
+  const params = getQueryParams();
+  // Use the keys from your summary page
+  const cpuName = params.cpus, gpuName = params.gpus, res = params.res || "1080";
+
+  if (!cpuName || !gpuName) return;
+
+  let cpus = [], gpus = [];
+  try {
+    cpus = await fetch("data/cpus.json").then(r => r.json());
+    gpus = await fetch("data/gpus.json").then(r => r.json());
+  } catch {
+    console.error("Failed to load CPU or GPU data");
+    return;
+  }
+
+  const cpu = cpus.find(c => c.name === cpuName);
+  const gpu = gpus.find(g => g.name === gpuName);
+  if (!cpu || !gpu) return;
+
+  // Show CPU/GPU names
+  document.getElementById("bnCpuName").textContent = `CPU: ${cpu.name}`;
+  document.getElementById("bnGpuName").textContent = `GPU: ${gpu.name}`;
+  document.getElementById("bnRes").textContent = `Resolution: ${res}p`;
+
+  const cpuScore = Number(cpu.score || cpu.benchmark || 0);
+  const gpuScore = Number(gpu.benchmark || gpu.score || 0);
+  if (!cpuScore || !gpuScore) return;
+
+  // Bottleneck calculation
+  const bn = Math.abs(cpuScore - gpuScore) / Math.max(cpuScore, gpuScore) * 100;
+  const percent = Math.min(100, Math.max(0, bn.toFixed(1)));
+  const cause = gpuScore < cpuScore ? "GPU" : "CPU";
+
+  // Update gauge
+  const circle = document.getElementById("bnCircle");
+  const r = circle.r.baseVal.value; // dynamic radius
+  const dash = 2 * Math.PI * r;
+  circle.setAttribute("stroke-dasharray", dash);
+  circle.setAttribute("stroke-dashoffset", dash * (1 - percent / 100));
+
+  // Color coding
+  let color = "#34d399"; // green
+  if (percent >= 10 && percent < 30) color = "#f59e0b"; // yellow
+  else if (percent >= 30) color = "#f43f5e"; // red
+  circle.setAttribute("stroke", color);
+  document.getElementById("bnPercent").textContent = `${percent}%`;
+
+  // Banner message
+const banner = document.getElementById("bnBanner");
+banner.innerHTML = `
+  <div class="${percent >= 30 ? "text-red-400" : percent >= 10 ? "text-yellow-400" : "text-green-400"} font-bold">
+    ${cause} Bottleneck Detected
+  </div>
+  <div class="mt-1 text-sm text-gray-300">
+    For full information about the bottleneck Visit our 
+    <a href="bottleneck_calculator.html?cpu=${encodeURIComponent(cpu.name)}&gpu=${encodeURIComponent(gpu.name)}&res=${encodeURIComponent(res)}" 
+       class="inline-block ml-1 px-2 py-1 bg-blue-600 rounded hover:bg-blue-500 transition">
+      Bottleneck Calculator
+    </a>
+  </div>
+`;
+
+}
+
+
+// PC Build Summary
+const componentLabels = {
+  cpus: "CPU",
+  motherboards: "Motherboard",
+  gpus: "GPU",
+  ram: "RAM",
+  storage: "Storage",
+  psus: "PSU",
+  cases: "Case"
+};
+
+async function renderSummary() {
+  const params = getQueryParams();
+  const container = document.getElementById("summaryContainer");
+  container.innerHTML = "";
+  const files = ["cpus","gpus","motherboards","ram","storage","psus","cases"];
+  const allData = {};
+  for (const file of files) {
+      try { allData[file] = await fetch(`data/${file}.json`).then(r => r.json()); } 
+      catch { allData[file] = []; }
+  }
+
+  let totalPrice = 0;
+
+  files.forEach(type => {
+      const name = params[type];
+      if (!name) return;
+      const selected = allData[type].find(p => p.name === name);
+      if (!selected) return;
+
+      totalPrice += selected.price || 0;
+
+      let imgSrc = "";
+      if(selected.image) imgSrc = selected.image.includes("/") ? selected.image : `images/${type}/${selected.image}`;
+
+      const card = document.createElement("div");
+      card.className = "bg-gray-800 bg-opacity-50 border border-blue-500/30 backdrop-blur-md rounded-xl p-6 flex flex-col md:flex-row items-start gap-6";
+      card.innerHTML = `
+          ${imgSrc ? `<img src="${imgSrc}" alt="${selected.name}" class="w-36 h-36 object-contain rounded-lg border border-blue-500/20">` : ""}
+          <div class="flex-1">
+              <h2 class="text-xl font-bold mb-2 neon-text">${componentLabels[type]}: ${selected.name}</h2>
+              <p class="text-green-400 font-semibold mb-2">Price: $${selected.price || "N/A"}</p>
+              <div class="text-gray-300 space-y-1">${generateSpecsHTML(type, selected)}</div>
+              ${selected.link ? `<p class="mt-2"><a href="${selected.link}" target="_blank" class="text-blue-400 hover:underline">View Details</a></p>` : ""}
+          </div>
+      `;
+      container.appendChild(card);
+  });
+
+  const totalDiv = document.createElement("div");
+  totalDiv.className = "mt-8 p-4 border-t border-blue-500/20 text-lg font-bold text-green-400 text-center";
+  totalDiv.textContent = `💰 Total Price: $${totalPrice}`;
+  container.appendChild(totalDiv);
+}
+
+function generateSpecsHTML(type, part) {
+  switch(type){
+      case "cpus": return `Brand: ${part.brand||"N/A"}<br>Cores/Threads: ${part.cores||"N/A"}/${part.threads||"N/A"}<br>Base Clock: ${part.base_clock||"N/A"} GHz<br>Boost Clock: ${part.boost_clock||"N/A"} GHz<br>Socket: ${part.socket||"N/A"}<br>Score: ${part.score||"N/A"}`;
+      case "gpus": return `Brand: ${part.brand||"N/A"}<br>VRAM: ${part.vram||"N/A"} GB<br>Base Clock: ${part.base_clock||"N/A"} MHz<br>Boost Clock: ${part.boost_clock||"N/A"} MHz<br>TDP: ${part.tdp||"N/A"} W<br>Benchmark Score: ${part.benchmark||"N/A"}`;
+      case "motherboards": return `Brand: ${part.brand||"N/A"}<br>Chipset: ${part.chipset||"N/A"}<br>Socket: ${part.socket||"N/A"}<br>RAM Support: ${part.ram_support||"N/A"}<br>RAM Slots: ${part.ram_slots||"N/A"}<br>Max Capacity: ${part.max_capacity||"N/A"} GB<br>Form Factor: ${part.form_factor||"N/A"}<br>M.2 Slots: ${part.m2_slots||"N/A"}<br>SATA Ports: ${part.sata_ports||"N/A"}<br>WiFi: ${part.wifi?"Yes":"No"}`;
+      case "ram": return `Brand: ${part.brand||"N/A"}<br>Type: ${part.type||"N/A"}<br>Capacity: ${part.capacity||"N/A"} GB<br>Speed: ${part.speed||"N/A"}<br>Modules: ${part.modules||"N/A"}`;
+      case "storage": return `Brand: ${part.brand||"N/A"}<br>Type: ${part.type||"N/A"}<br>Capacity: ${part.capacity||"N/A"} GB<br>Read Speed: ${part.read_speed||"N/A"} MB/s<br>Write Speed: ${part.write_speed||"N/A"} MB/s`;
+      case "psus": return `Brand: ${part.brand||"N/A"}<br>Wattage: ${part.wattage||"N/A"} W<br>Efficiency: ${part.efficiency||"N/A"}<br>Modular: ${part.modular||"N/A"}`;
+      case "cases": return `Brand: ${part.brand||"N/A"}<br>Form Factor: ${part.form_factor||"N/A"}<br>Max GPU Length: ${part.max_gpu_length||"N/A"} mm<br>Max CPU Cooler Height: ${part.max_cpu_cooler_height||"N/A"} mm`;
+      default: return "";
+  }
+}
+
+// Run both
+document.addEventListener("DOMContentLoaded", () => {
+  renderBottleneck();
+  renderSummary();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPU Comparison Tool | AmDigitech</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500;700&display=swap');
+
+    body { font-family: 'Roboto', sans-serif; }
+    .press-start { font-family: 'Orbitron', sans-serif; }
+
+    .neon-text {
+      text-shadow: 0 0 5px #00f, 0 0 10px #00f, 0 0 15px #00f, 0 0 20px #00f;
+      color: #fff;
+    }
+
+    .btn-cyber {
+      background: linear-gradient(45deg, #6e00ff, #ff00aa);
+      border: none;
+      color: white;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-radius: 0;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    .btn-cyber:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(110, 0, 255, 0.4);
+    }
+    .btn-cyber::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: 0.5s;
+    }
+    .btn-cyber:hover::before { left: 100%; }
+
+    .gpu-card {
+      background: rgba(30, 30, 40, 0.8);
+      border: 1px solid rgba(110, 0, 255, 0.3);
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    .gpu-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(110, 0, 255, 0.3);
+      border-color: rgba(110, 0, 255, 0.7);
+    }
+
+    .chart-wrapper {
+      background: rgba(20, 20, 30, 0.8);
+      border: 1px solid rgba(110, 0, 255, 0.2);
+      border-radius: 10px;
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+    }
+    .chart-wrapper:hover {
+      box-shadow: 0 5px 15px rgba(110, 0, 255, 0.2);
+      border-color: rgba(110, 0, 255, 0.5);
+    }
+
+    .spec-item { border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding: 8px 0; }
+    .spec-item:last-child { border-bottom: none; }
+
+    .progress-bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #6e00ff, #ff00aa); }
+
+    .fps-item {
+      background: rgba(30, 30, 40, 0.6);
+      border-left: 3px solid #6e00ff;
+      transition: all 0.3s ease;
+    }
+    .fps-item:hover { background: rgba(30, 30, 40, 0.9); transform: translateX(5px); }
+
+    .winner-badge {
+      background: linear-gradient(45deg, #6e00ff, #ff00aa);
+      color: white; padding: 2px 8px; border-radius: 12px;
+      font-size: 12px; font-weight: bold; margin-left: 8px;
+    }
+
+    @media (max-width: 768px) { .chart-wrapper { padding: 15px; } }
+  </style>
+</head>
+<nav class="bg-black bg-opacity-80 backdrop-blur-md border-b border-blue-500/20 sticky top-0 z-40">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <a href="index.html" class="no-underline">
+  <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 press-start cursor-pointer hover:opacity-80 transition">
+    AMdigitech
+  </span>
+</a>
+
+      <div class="hidden md:flex space-x-6">
+        <a href="index.html" class="hover:text-blue-400 transition-colors">Home</a>
+        <a href="index.html" class="hover:text-blue-400 transition-colors">About</a>
+        <a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a>
+      </div>
+      <button class="md:hidden text-xl">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+<body class="bg-gradient-to-br from-black via-[#0f0f1a] to-[#1a0025] text-white min-h-screen">
+  <div class="container mx-auto px-4 py-10">
+    <!-- header -->
+    <header class="mb-12 text-center">
+      <h1 class="text-4xl md:text-5xl neon-text press-start mb-3">GPU Comparison Tool</h1>
+      <p class="text-gray-400 max-w-2xl mx-auto">Compare graphics cards side by side with detailed specifications and performance metrics</p>
+    </header>
+
+    <!-- search&select -->
+<div class="flex flex-col md:flex-row gap-4 mb-10" id="searchSection">
+  <div class="flex-1 relative">
+    <i class="fas fa-search absolute left-3 top-3 text-gray-500"></i>
+    <input type="text" name="gpu1" id="searchGPU1" list="gpuOptions"
+           placeholder="Search GPU 1..."
+           class="w-full pl-10 pr-4 py-2 bg-gray-900 border border-gray-700 rounded focus:outline-none focus:ring-2 focus:ring-purple-600">
+  </div>
+  <div class="flex-1 relative">
+    <i class="fas fa-search absolute left-3 top-3 text-gray-500"></i>
+    <input type="text" name="gpu2" id="searchGPU2" list="gpuOptions"
+           placeholder="Search GPU 2..."
+           class="w-full pl-10 pr-4 py-2 bg-gray-900 border border-gray-700 rounded focus:outline-none focus:ring-2 focus:ring-purple-600">
+  </div>
+  <button id="compareBtn" class="btn-cyber px-6 py-2 press-start flex items-center justify-center gap-2">
+    <i class="fas fa-random"></i> Compare
+  </button>
+</div>
+<datalist id="gpuOptions"></datalist>
+<script src="search.js"></script>
+
+    <!-- gpu card -->
+    <div id="gpuCards" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-10">
+      <div class="gpu-card p-6 flex flex-col">
+        <div class="flex justify-between items-start mb-4">
+          <h2 class="text-2xl font-bold">Select a GPU</h2>
+          <div class="text-gray-400 text-sm">Click to select</div>
+        </div>
+        <div class="flex-1 flex items-center justify-center">
+          <div class="text-center py-10">
+            <i class="fas fa-microchip text-5xl text-gray-600 mb-3"></i>
+            <p class="text-gray-500">No GPU selected</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="gpu-card p-6 flex flex-col">
+        <div class="flex justify-between items-start mb-4">
+          <h2 class="text-2xl font-bold">Select a GPU</h2>
+          <div class="text-gray-400 text-sm">Click to select</div>
+        </div>
+        <div class="flex-1 flex items-center justify-center">
+          <div class="text-center py-10">
+            <i class="fas fa-microchip text-5xl text-gray-600 mb-3"></i>
+            <p class="text-gray-500">No GPU selected</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- stat comparision -->
+    <div id="quickStats" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+      <div class="bg-gray-900 p-4 rounded border border-gray-800 text-center">
+        <div class="text-gray-400 mb-1">Performance</div>
+        <div class="text-2xl font-bold">-</div>
+      </div>
+      <div class="bg-gray-900 p-4 rounded border border-gray-800 text-center">
+        <div class="text-gray-400 mb-1">Price</div>
+        <div class="text-2xl font-bold">-</div>
+      </div>
+      <div class="bg-gray-900 p-4 rounded border border-gray-800 text-center">
+        <div class="text-gray-400 mb-1">Power Draw</div>
+        <div class="text-2xl font-bold">-</div>
+      </div>
+      <div class="bg-gray-900 p-4 rounded border border-gray-800 text-center">
+        <div class="text-gray-400 mb-1">Value</div>
+        <div class="text-2xl font-bold">-</div>
+      </div>
+    </div>
+
+    <!-- charts -->
+    <div class="chart-wrapper p-6 mb-8">
+      <h2 class="text-2xl neon-text mb-6 flex items-center justify-center gap-2">
+        <i class="fas fa-tachometer-alt"></i> Performance Metrics
+      </h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div>
+          <h3 class="text-xl mb-3 flex items-center gap-2"><i class="fas fa-clock"></i> Clock Speeds</h3>
+          <canvas id="clockChart" height="200"></canvas>
+        </div>
+        <div>
+          <h3 class="text-xl mb-3 flex items-center gap-2"><i class="fas fa-memory"></i> VRAM Comparison</h3>
+          <canvas id="vramChart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- fps comparision -->
+    <div id="fpsComparisonList" class="chart-wrapper p-6 mb-8">
+      <h2 class="text-2xl neon-text mb-6 flex items-center justify-center gap-2">
+        <i class="fas fa-gamepad"></i> Gaming Performance (FPS)
+      </h2>
+      <div class="space-y-4">
+        <div class="fps-item p-4 rounded flex justify-between items-center">
+          <div class="flex-1">
+            <div class="font-medium">Select GPUs to compare</div>
+            <div class="text-sm text-gray-400">Popular games will appear here</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xl font-bold">-</div>
+            <div class="text-sm text-gray-400">vs</div>
+            <div class="text-xl font-bold">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- price&value -->
+    <div class="chart-wrapper p-6 mb-8">
+      <h2 class="text-2xl neon-text mb-6 flex items-center justify-center gap-2">
+        <i class="fas fa-dollar-sign"></i> Price & Value Analysis
+      </h2>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div>
+          <h3 class="text-xl mb-3 flex items-center gap-2"><i class="fas fa-tag"></i> Price Comparison</h3>
+          <canvas id="priceChart" height="200"></canvas>
+        </div>
+        <div>
+          <h3 class="text-xl mb-3 flex items-center gap-2"><i class="fas fa-chart-line"></i> Performance per Dollar</h3>
+          <canvas id="valueChart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-wrapper p-6 mb-8">
+      <h2 class="text-2xl neon-text mb-6 flex items-center justify-center gap-2">
+        <i class="fas fa-info-circle"></i> Detailed Specifications
+      </h2>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="border-b border-gray-800">
+              <th class="text-left py-3 px-4">Specification</th>
+              <th class="text-right py-3 px-4">GPU 1</th>
+              <th class="text-right py-3 px-4">GPU 2</th>
+            </tr>
+          </thead>
+          <tbody id="specsTable">
+            <tr class="border-b border-gray-800">
+              <td class="py-3 px-4">Architecture</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+            <tr class="border-b border-gray-800">
+              <td class="py-3 px-4">CUDA Cores / Stream Processors</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+            <tr class="border-b border-gray-800">
+              <td class="py-3 px-4">Memory Type</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+            <tr class="border-b border-gray-800">
+              <td class="py-3 px-4">Memory Bus Width</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+            <tr class="border-b border-gray-800">
+              <td class="py-3 px-4">TDP</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4">Release Date</td>
+              <td class="text-right py-3 px-4">-</td>
+              <td class="text-right py-3 px-4">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- recommended -->
+    <div class="chart-wrapper p-6 mb-8">
+      <h2 class="text-2xl neon-text mb-6 flex items-center justify-center gap-2">
+        <i class="fas fa-award"></i> Our Recommendation
+      </h2>
+      <div id="recommendationContent" class="text-center py-8">
+        <i class="fas fa-question-circle text-5xl text-gray-600 mb-4"></i>
+        <p class="text-gray-400">Select two GPUs to get a personalized recommendation</p>
+      </div>
+    </div>
+
+    <!-- action -->
+    <div class="flex flex-col sm:flex-row justify-center gap-4 mt-10">
+      <a href="gpu-benchmark.html" class="btn-cyber px-6 py-3 press-start flex items-center justify-center gap-2">
+        <i class="fas fa-arrow-left"></i> Back to Home
+      </a>
+      <button class="bg-gray-800 hover:bg-gray-700 px-6 py-3 flex items-center justify-center gap-2 transition-colors">
+        <i class="fas fa-share-alt"></i> Share Comparison
+      </button>
+    </div>
+  </div>
+
+  <!-- footer -->
+  <footer class="bg-[#0e0e10] border-t border-gray-800 mt-24 px-6 py-16">
+    <div class="max-w-6xl mx-auto grid gap-10 md:grid-cols-4 text-center md:text-left">
+      <div>
+        <div class="flex items-center justify-center md:justify-start gap-2 mb-3">
+          <h2 class="text-lg font-bold text-white">AmDigitech</h2>
+        </div>
+        <p class="text-gray-400">Your trusted source for hardware comparisons and tech insights.</p>
+        <div class="flex gap-4 mt-4 justify-center md:justify-start">
+          <a href="https://www.youtube.com/@OneVloth" class="text-gray-400 hover:text-white"><i class="fab fa-youtube"></i></a>
+          <a href="https://discord.gg/jJP3xcEs8d" class="text-gray-400 hover:text-white"><i class="fab fa-discord"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="text-white text-lg mb-4 font-semibold">Navigation</h4>
+        <ul class="space-y-2">
+          <li><a href="index.html" class="text-gray-400 hover:text-purple-400 transition-colors">Home</a></li>
+          <li><a href="index.html" class="text-gray-400 hover:text-purple-400 transition-colors">GPU Rankings</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-purple-400 transition-colors">CPU Comparisons</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white text-lg mb-4 font-semibold">Contact</h4>
+        <ul class="space-y-2">
+          <li class="text-gray-400"><i class="fas fa-envelope mr-2"></i> <a href="mailto:onevloth@gmail.com" class="hover:text-purple-400 transition-colors">onevloth@gmail.com</a></li>
+          <li class="text-gray-400"><i class="fab fa-discord mr-2"></i> <a href="https://discord.gg/jJP3xcEs8d" target="_blank" class="hover:text-purple-400 transition-colors">Join Server</a></li>
+        </ul>
+      </div>
+
+    </div>
+  </footer>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const cardsEl = document.getElementById("gpuCards");
+    const fpsSectionEl = document.getElementById("fpsComparisonList");
+    const quickStatsEl = document.getElementById("quickStats");
+    const compareBtn = document.getElementById("compareBtn");
+    const input1 = document.getElementById("searchGPU1");
+    const input2 = document.getElementById("searchGPU2");
+    const params = new URLSearchParams(window.location.search);
+    const rawName1 = params.get("gpu1") || "";
+    const rawName2 = params.get("gpu2") || "";
+    input1.value = rawName1;
+    input2.value = rawName2;
+    const name1 = rawName1.toLowerCase().trim();
+    const name2 = rawName2.toLowerCase().trim();
+    compareBtn.addEventListener("click", () => {
+      const q1 = input1.value.trim();
+      const q2 = input2.value.trim();
+      const url = new URL(location.href);
+      if (q1) url.searchParams.set("gpu1", q1); else url.searchParams.delete("gpu1");
+      if (q2) url.searchParams.set("gpu2", q2); else url.searchParams.delete("gpu2");
+      location.href = url.toString();
+    });
+
+    const resolutions = { "1080p": 1.0, "1440p": 0.85, "4k": 0.7 };
+    let selectedResolution = "1080p";
+    const currentYear = new Date().getFullYear();
+
+    const games = [
+      { name: "Counter-Strike 2", logo: "cs2.png", minScore: 6000, recScore: 10000, baseFPS: 200 },
+      { name: "Grounded 2", logo: "grounded2.png", minScore: 9000, recScore: 16000, baseFPS: 90 },
+      { name: "PUBG: Battlegrounds", logo: "pubg.png", minScore: 11000, recScore: 18000, baseFPS: 100 },
+      { name: "Dead by Daylight", logo: "dbd.svg", minScore: 8000, recScore: 12000, baseFPS: 75 }
+    ];
+
+    const fmtMoney = v => {
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0 ? `$${n.toLocaleString()}` : "N/A";
+    };
+    const perfPerDollar = (bench, price) => {
+      const b = Number(bench), p = Number(price);
+      return p > 0 && Number.isFinite(b) ? (b / p).toFixed(2) : "N/A";
+    };
+    const perfPerDollarNum = (bench, price) => {
+      const b = Number(bench), p = Number(price);
+      return p > 0 && Number.isFinite(b) ? b / p : null;
+    };
+    const yearFrom = v => {
+      if (v == null) return null;
+      const d = new Date(v);
+      const y = d.getFullYear();
+      if (!isNaN(y)) return y;
+      const y2 = parseInt(v, 10);
+      return isNaN(y2) ? null : y2;
+    };
+
+    const dataUrl = new URL("./data/gpus.json", window.location.href);
+
+    fetch(dataUrl, { cache: "no-store" })
+      .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`); return res.json(); })
+      .then(gpus => {
+        const pickGpu = q => {
+          if (!q) return null;
+          return gpus.find(g => g.name?.toLowerCase() === q)
+              || gpus.find(g => g.name?.toLowerCase().includes(q));
+        };
+
+        let gpu1 = pickGpu(name1) ?? gpus[0];
+        let gpu2 = pickGpu(name2) ?? gpus[1] ?? gpus[0];
+
+        if (!gpu1 || !gpu2) {
+          cardsEl.innerHTML = `<p class="text-pink-400 text-center">No GPUs found in database.</p>`;
+          return;
+        }
+        const renderCard = gpu => {
+          const bench = Number(gpu.benchmark) || 0;
+          const widthPct = Math.min(100, (bench / 35000) * 100).toFixed(1);
+          const y = yearFrom(gpu.release_date);
+          const yearsOld = y == null ? null : (currentYear - y);
+          const value = perfPerDollar(gpu.benchmark, gpu.price);
+
+          return `
+          <div class="gpu-card p-6 flex flex-col">
+            <div class="flex justify-between items-start mb-4">
+              <h2 class="text-2xl font-bold">${gpu.name ?? '-'}</h2>
+              <div class="text-gray-400 text-sm">${gpu.brand ?? ''}</div>
+            </div>
+            <div class="flex-1">
+              <div class="spec-item">
+                <div class="text-gray-400 mb-1">Performance Score</div>
+                <div class="progress-bar mb-1">
+                  <div class="progress-fill" style="width: ${widthPct}%"></div>
+                </div>
+                <div class="text-right text-sm">${bench} pts</div>
+              </div>
+              <div class="spec-item">
+                <div class="text-gray-400 mb-1">Base / Boost Clock</div>
+                <div class="text-xl">${gpu.base_clock ?? "-"} / ${gpu.boost_clock ?? "-"} MHz</div>
+              </div>
+              <div class="spec-item">
+                <div class="text-gray-400 mb-1">VRAM</div>
+                <div class="text-xl">${gpu.vram ?? "-"} GB</div>
+              </div>
+              <div class="spec-item">
+                <div class="text-gray-400 mb-1">TDP</div>
+                <div class="text-xl">${gpu.tdp ?? "-"}W</div>
+              </div>
+              <div class="spec-item">
+                <div class="text-gray-400 mb-1">Price</div>
+                <div class="text-xl">${fmtMoney(gpu.price)}</div>
+              </div>
+              <div class="spec-item">
+                <div class="text-gray-400 mb-1">Value (pts/$)</div>
+                <div class="text-xl">${value}</div>
+              </div>
+              <div class="spec-item">
+                <div class="text-gray-400 mb-1">Age</div>
+                <div class="text-xl">${yearsOld == null ? "Unknown" : yearsOld + " years old"}</div>
+              </div>
+            </div>
+          </div>`;
+        };
+        cardsEl.innerHTML = [renderCard(gpu1), renderCard(gpu2)].join("");
+        const stats = quickStatsEl.querySelectorAll(".text-2xl.font-bold");
+        if (stats.length >= 4) {
+          stats[0].textContent = `${Number(gpu1.benchmark) || 0} vs ${Number(gpu2.benchmark) || 0}`;
+          stats[1].textContent = `${fmtMoney(gpu1.price)} vs ${fmtMoney(gpu2.price)}`;
+          stats[2].textContent = `${gpu1.tdp ?? "-"}W vs ${gpu2.tdp ?? "-"}W`;
+          stats[3].textContent = `${perfPerDollar(gpu1.benchmark, gpu1.price)} vs ${perfPerDollar(gpu2.benchmark, gpu2.price)}`;
+        }
+        fpsSectionEl.innerHTML = `
+          <h2 class="text-2xl neon-text mb-6 flex items-center justify-center gap-2">
+            <i class="fas fa-gamepad"></i> Gaming Performance (FPS)
+          </h2>
+          <div id="resToggle" class="flex justify-center gap-4 mb-6"></div>
+          <div id="fpsList"></div>
+        `;
+        const resToggle = document.getElementById("resToggle");
+        Object.keys(resolutions).forEach(res => {
+          const btn = document.createElement("button");
+          btn.className = `px-4 py-2 rounded transition-all ${res === selectedResolution ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`;
+          btn.textContent = res.toUpperCase();
+          btn.onclick = () => { selectedResolution = res; renderFPS(); };
+          resToggle.appendChild(btn);
+        });
+
+        const renderFPS = () => {
+          resToggle.querySelectorAll("button").forEach(btn => {
+            btn.className = `px-4 py-2 rounded transition-all ${btn.textContent.toLowerCase() === selectedResolution ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`;
+          });
+
+          let totalGain = 0, count = 0;
+          const listHtml = games.map(game => {
+            const scale = resolutions[selectedResolution] || 1;
+            const minScore = Number(game.minScore) || 0;
+            const recScore = Number(game.recScore) || 1;
+            const baseScore = (minScore + recScore) / 2 || 1;
+            const baseFPS = Number(game.baseFPS) || 60;
+
+            const b1 = Number(gpu1.benchmark) || 0;
+            const b2 = Number(gpu2.benchmark) || 0;
+
+            const fps1 = Math.max(1, Math.round((b1 / baseScore) * baseFPS * scale));
+            const fps2 = Math.max(1, Math.round((b2 / baseScore) * baseFPS * scale));
+            const diff = fps2 - fps1;
+            const percentage = fps1 ? Math.round((diff / fps1) * 100) : 0;
+
+            totalGain += percentage; count++;
+
+            return `
+              <div class="fps-item p-4 rounded flex justify-between items-center">
+                <div class="flex-1 flex items-center gap-4">
+                  <img src="assets/logos/${game.logo}" alt="${game.name}" class="w-10 h-10 object-contain" onerror="this.style.display='none'">
+                  <div>
+                    <div class="font-medium">${game.name}</div>
+                    <div class="text-sm text-gray-400">@ ${selectedResolution}</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div class="text-xl font-bold">${fps1} FPS</div>
+                  <div class="text-sm text-gray-400">vs</div>
+                  <div class="text-xl font-bold">${fps2} FPS</div>
+                  <div class="${percentage >= 0 ? 'text-green-400' : 'text-red-400'} text-sm mt-1">
+                    ${percentage >= 0 ? '+' : ''}${percentage}%
+                  </div>
+                </div>
+              </div>`;
+          }).join("");
+
+          const avg = count ? Math.round(totalGain / count) : 0;
+
+          document.getElementById("fpsList").innerHTML = listHtml + `
+            <div class="bg-gray-900 p-4 rounded mb-4 flex justify-between items-center mt-4">
+              <h4 class="text-lg font-bold">Average Performance Difference</h4>
+              <span class="${avg >= 0 ? 'text-green-400' : 'text-red-400'} text-2xl font-bold">
+                ${avg >= 0 ? '+' : ''}${avg}%
+              </span>
+            </div>`;
+        };
+        renderFPS();
+
+        const base1 = Number(gpu1.base_clock) || 0;
+        const boost1 = Number(gpu1.boost_clock) || 0;
+        const base2 = Number(gpu2.base_clock) || 0;
+        const boost2 = Number(gpu2.boost_clock) || 0;
+        new Chart(document.getElementById("clockChart"), {
+          type: "bar",
+          data: {
+            labels: ["Base Clock", "Boost Clock"],
+            datasets: [
+              { label: gpu1.name, data: [base1, boost1], backgroundColor: "rgba(110,0,255,0.7)" },
+              { label: gpu2.name, data: [base2, boost2], backgroundColor: "rgba(255,0,170,0.7)" }
+            ]
+          },
+          options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+
+        const vram1 = Number(gpu1.vram) || 0;
+        const vram2 = Number(gpu2.vram) || 0;
+        new Chart(document.getElementById("vramChart"), {
+          type: "doughnut",
+          data: {
+            labels: [gpu1.name, gpu2.name],
+            datasets: [{
+              label: "VRAM (GB)",
+              data: [vram1, vram2],
+              backgroundColor: ["rgba(110,0,255,0.7)", "rgba(255,0,170,0.7)"]
+            }]
+          },
+          options: { responsive: true }
+        });
+
+        const price1 = Number(gpu1.price);
+        const price2 = Number(gpu2.price);
+        new Chart(document.getElementById("priceChart"), {
+          type: "bar",
+          data: {
+            labels: [gpu1.name, gpu2.name],
+            datasets: [{
+              label: "Price ($)",
+              data: [
+                Number.isFinite(price1) && price1 > 0 ? price1 : null,
+                Number.isFinite(price2) && price2 > 0 ? price2 : null
+              ],
+              backgroundColor: ["rgba(110,0,255,0.7)", "rgba(255,0,170,0.7)"]
+            }]
+          },
+          options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+
+        const ppd1n = perfPerDollarNum(gpu1.benchmark, gpu1.price);
+        const ppd2n = perfPerDollarNum(gpu2.benchmark, gpu2.price);
+        new Chart(document.getElementById("valueChart"), {
+          type: "bar",
+          data: {
+            labels: [gpu1.name, gpu2.name],
+            datasets: [{
+              label: "Performance per $",
+              data: [ppd1n, ppd2n],
+              backgroundColor: ["rgba(110,0,255,0.7)", "rgba(255,0,170,0.7)"]
+            }]
+          },
+          options: { responsive: true, scales: { y: { beginAtZero: true } } }
+        });
+
+        document.getElementById("specsTable").innerHTML = `
+          <tr class="border-b border-gray-800">
+            <td class="py-3 px-4">Brand</td>
+            <td class="text-right py-3 px-4">${gpu1.brand ?? '-'}</td>
+            <td class="text-right py-3 px-4">${gpu2.brand ?? '-'}</td>
+          </tr>
+          <tr class="border-b border-gray-800">
+            <td class="py-3 px-4">VRAM</td>
+            <td class="text-right py-3 px-4">${vram1} GB</td>
+            <td class="text-right py-3 px-4">${vram2} GB</td>
+          </tr>
+          <tr class="border-b border-gray-800">
+            <td class="py-3 px-4">Base Clock</td>
+            <td class="text-right py-3 px-4">${base1} MHz</td>
+            <td class="text-right py-3 px-4">${base2} MHz</td>
+          </tr>
+          <tr class="border-b border-gray-800">
+            <td class="py-3 px-4">Boost Clock</td>
+            <td class="text-right py-3 px-4">${boost1} MHz</td>
+            <td class="text-right py-3 px-4">${boost2} MHz</td>
+          </tr>
+          <tr class="border-b border-gray-800">
+            <td class="py-3 px-4">TDP</td>
+            <td class="text-right py-3 px-4">${gpu1.tdp ?? '-'}W</td>
+            <td class="text-right py-3 px-4">${gpu2.tdp ?? '-'}W</td>
+          </tr>
+          <tr>
+            <td class="py-3 px-4">Release Year</td>
+            <td class="text-right py-3 px-4">${yearFrom(gpu1.release_date) ?? '-'}</td>
+            <td class="text-right py-3 px-4">${yearFrom(gpu2.release_date) ?? '-'}</td>
+          </tr>
+        `;
+
+        const recBox = document.getElementById("recommendationContent");
+        const benchDiff = (Number(gpu1.benchmark) || 0) - (Number(gpu2.benchmark) || 0);
+        const priceDiff = ((Number(gpu1.price) || 0) - (Number(gpu2.price) || 0));
+        let betterGPU, reason;
+        if (benchDiff > 100 && Math.abs(priceDiff) <= 200) {
+          betterGPU = gpu1.name; reason = "offers better performance for the price";
+        } else if (benchDiff < -100 && priceDiff >= 200) {
+          betterGPU = gpu2.name; reason = "is much cheaper for comparable performance";
+        } else if (benchDiff > 0) {
+          betterGPU = gpu1.name; reason = "has slightly better performance";
+        } else if (benchDiff < 0) {
+          betterGPU = gpu2.name; reason = "offers better value";
+        } else {
+          betterGPU = benchDiff >= 0 ? gpu1.name : gpu2.name; reason = "is a marginally better pick";
+        }
+        recBox.innerHTML = `
+          <i class="fas fa-trophy text-5xl text-yellow-400 mb-4"></i>
+          <h3 class="text-xl font-bold mb-2">We recommend the <span class="text-purple-400">${betterGPU}</span></h3>
+          <p class="text-gray-300 max-w-md mx-auto">The ${betterGPU} ${reason} based on performance, price, and power.</p>
+        `;
+      })
+      .catch(err => {
+        console.error("Error loading data:", err);
+        const msg = location.protocol === "file:" 
+          ? `<div class="text-center p-6">
+               <p class="text-red-400 font-semibold">Cannot fetch JSON via file://</p>
+               <p class="text-gray-400 mt-2">Run a local server (e.g., <code>python3 -m http.server</code>) and open via http://</p>
+             </div>`
+          : `<p class="text-pink-400 text-center">Failed to load GPU data.</p>`;
+        cardsEl.innerHTML = msg;
+      });
+  });
+  </script>
+</body>
+</html>

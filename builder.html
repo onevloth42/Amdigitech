@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AMdigitech | PC Builder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="scripts/pcbuilder.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap');
+    .press-start { font-family: 'Orbitron', sans-serif; }
+    .body-font { font-family: 'Poppins', sans-serif; }
+    .neon-text { text-shadow: 0 0 5px #3b82f6, 0 0 10px #3b82f6, 0 0 15px #3b82f6; }
+    body { min-height: 100vh; }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-black via-[#0f0f1a] to-[#1a0025] text-white body-font min-h-screen flex flex-col relative">
+
+  <!-- nav -->
+  <nav class="bg-black bg-opacity-80 backdrop-blur-md border-b border-blue-500/20 sticky top-0 z-40">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <a href="index.html" class="no-underline">
+        <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 press-start">
+          AMdigitech
+        </span>
+      </a>
+      <div class="hidden md:flex space-x-6">
+        <a href="index.html" class="hover:text-blue-400 transition-colors">Home</a>
+        <a href="index.html" class="hover:text-blue-400 transition-colors">About</a>
+        <a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Work in progress notice -->
+  <div class="max-w-3xl mx-auto mt-6">
+    <div class="bg-yellow-500 text-black font-bold text-center py-2 px-4 rounded-xl shadow-lg animate-pulse">
+      ⚠️ Work in Progress — Some parts may be incomplete!
+    </div>
+  </div>
+
+  <!-- main -->
+  <main class="container mx-auto px-4 py-12 flex-grow relative z-10">
+    <h1 class="text-3xl neon-text press-start text-center mb-10">PC Builder</h1>
+
+    <div id="builder" class="space-y-10 max-w-4xl mx-auto">
+
+      <!-- CPU -->
+      <div>
+        <label for="cpuSelect" class="block text-lg font-bold mb-2">CPU</label>
+        <select id="cpuSelect" class="w-full p-2 rounded bg-gray-800 text-white"></select>
+        <div id="cpuCard" class="mt-4"></div>
+      </div>
+
+      <!-- GPU -->
+      <div>
+        <label for="gpuSelect" class="block text-lg font-bold mb-2">GPU</label>
+        <select id="gpuSelect" class="w-full p-2 rounded bg-gray-800 text-white"></select>
+        <div id="gpuCard" class="mt-4"></div>
+      </div>
+
+      <!-- Motherboard -->
+      <div>
+        <label for="motherboardSelect" class="block text-lg font-bold mb-2">Motherboard</label>
+        <select id="motherboardSelect" class="w-full p-2 rounded bg-gray-800 text-white"></select>
+        <div id="motherboardCard" class="mt-4"></div>
+      </div>
+
+      <!-- RAM -->
+      <div>
+        <label for="ramSelect" class="block text-lg font-bold mb-2">RAM</label>
+        <select id="ramSelect" class="w-full p-2 rounded bg-gray-800 text-white"></select>
+        <div id="ramCard" class="mt-4"></div>
+      </div>
+
+      <!-- Storage -->
+      <div>
+        <label for="storageSelect" class="block text-lg font-bold mb-2">Storage</label>
+        <select id="storageSelect" class="w-full p-2 rounded bg-gray-800 text-white"></select>
+        <div id="storageCard" class="mt-4"></div>
+      </div>
+
+      <!-- PSU -->
+      <div>
+        <label for="psuSelect" class="block text-lg font-bold mb-2">PSU</label>
+        <select id="psuSelect" class="w-full p-2 rounded bg-gray-800 text-white"></select>
+        <div id="psuCard" class="mt-4"></div>
+      </div>
+
+      <!-- Case -->
+      <div>
+        <label for="caseSelect" class="block text-lg font-bold mb-2">Case</label>
+        <select id="caseSelect" class="w-full p-2 rounded bg-gray-800 text-white"></select>
+        <div id="caseCard" class="mt-4"></div>
+      </div>
+
+      <!-- Summarize Button -->
+      <button id="summarizeBtn" class="w-full mt-8 p-3 bg-blue-500 hover:bg-blue-600 rounded text-white font-bold neon-text">
+        Summarize Build
+      </button>
+
+      <!-- Build Summary -->
+      <div id="buildSummary" class="bg-black bg-opacity-70 p-6 mt-12 rounded-xl border border-blue-500/30"></div>
+
+      <!-- Build Report -->
+      <div id="buildReport" class="mt-6 space-y-4"></div>
+    </div>
+  </main>
+
+  <!-- footer -->
+  <footer class="bg-black bg-opacity-80 border-t border-blue-500/20 px-6 py-12 text-white mt-auto">
+    <div class="max-w-6xl mx-auto grid gap-10 md:grid-cols-3 text-center md:text-left">
+      <div>
+        <h2 class="text-xl font-bold press-start mb-4">AMdigitech</h2>
+        <p class="text-gray-400">Your trusted source for GPU & PC benchmarks</p>
+      </div>
+      <div>
+        <h4 class="text-blue-400 text-lg mb-4 font-semibold">Navigation</h4>
+        <ul class="space-y-2">
+          <li><a href="index.html" class="hover:text-blue-400 transition-colors">Home</a></li>
+          <li><a href="index.html" class="hover:text-blue-400 transition-colors">About</a></li>
+          <li><a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-blue-400 text-lg mb-4 font-semibold">Contact</h4>
+        <ul class="space-y-3">
+          <li><a href="mailto:onevloth@gmail.com" class="hover:text-blue-400 transition-colors">onevloth@gmail.com</a></li>
+          <li><a href="https://discord.gg/jJP3xcEs8d" target="_blank" rel="nofollow noopener noreferrer" class="hover:text-blue-400 transition-colors">Join our Discord</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Summarize button functionality
+    document.getElementById("summarizeBtn").addEventListener("click", () => {
+        const report = document.getElementById("buildReport");
+        const summary = document.getElementById("buildSummary");
+
+        // Copy the summary into the report area
+        report.innerHTML = summary.innerHTML;
+
+        // Scroll smoothly to the report
+        report.scrollIntoView({ behavior: "smooth" });
+    });
+  </script>
+
+</body>
+</html>

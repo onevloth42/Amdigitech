@@ -1,0 +1,167 @@
+[
+  {
+    "name": "Corsair Vengeance 16GB DDR3",
+    "brand": "Corsair",
+    "price": 60,
+    "type": "DDR3",
+    "capacity": 16,
+    "modules": 2,
+    "speed": "1600MHz",
+    "image": "images/ram/corsair_ddr3.png",
+    "link": "https://www.corsair.com/us/en/Categories/Products/Memory/Vengeance-Series/p/CMV16GX3M2A1600C9"
+  },
+  {
+    "name": "Kingston HyperX Fury 8GB DDR3",
+    "brand": "Kingston",
+    "price": 40,
+    "type": "DDR3",
+    "capacity": 8,
+    "modules": 1,
+    "speed": "1866MHz",
+    "image": "images/ram/kingston_hyperx_ddr3.png",
+    "link": "https://www.kingston.com/unitedstates/us/memory/gaming/hyperx-fury"
+  },
+  {
+    "name": "G.Skill Ripjaws X 16GB DDR3",
+    "brand": "G.Skill",
+    "price": 55,
+    "type": "DDR3",
+    "capacity": 16,
+    "modules": 2,
+    "speed": "1866MHz",
+    "image": "images/ram/gskill_ripjawsx_ddr3.png",
+    "link": "https://www.gskill.com/product/165/168/1381761890/F3-14900CL9D-16GBXL"
+  },
+  {
+    "name": "Patriot Viper III 8GB DDR3",
+    "brand": "Patriot",
+    "price": 38,
+    "type": "DDR3",
+    "capacity": 8,
+    "modules": 1,
+    "speed": "1600MHz",
+    "image": "images/ram/patriot_viper_ddr3.png",
+    "link": "https://patriotmemory.com/viper-iii-ddr3-performance-memory"
+  },
+  {
+    "name": "ADATA XPG V1.0 16GB DDR3",
+    "brand": "ADATA",
+    "price": 52,
+    "type": "DDR3",
+    "capacity": 16,
+    "modules": 2,
+    "speed": "1866MHz",
+    "image": "images/ram/adata_ddr3.png",
+    "link": "https://www.adata.com/us/xpg/feature/289"
+  },
+  {
+    "name": "G.Skill Ripjaws V 16GB DDR4",
+    "brand": "G.Skill",
+    "price": 75,
+    "type": "DDR4",
+    "capacity": 16,
+    "modules": 2,
+    "speed": "3200MHz",
+    "image": "images/ram/gskill_ddr4.png",
+    "link": "https://www.gskill.com/product/165/326/1562838280/F4-3200C16D-16GVKB"
+  },
+  {
+    "name": "Kingston Fury Beast 16GB DDR4",
+    "brand": "Kingston",
+    "price": 70,
+    "type": "DDR4",
+    "capacity": 16,
+    "modules": 2,
+    "speed": "3200MHz",
+    "image": "images/ram/kingston_fury_ddr4.png",
+    "link": "https://www.kingston.com/unitedstates/us/memory/gaming/fury-beast-ddr4"
+  },
+  {
+    "name": "Crucial Ballistix 16GB DDR4",
+    "brand": "Crucial",
+    "price": 72,
+    "type": "DDR4",
+    "capacity": 16,
+    "modules": 2,
+    "speed": "3200MHz",
+    "image": "images/ram/crucial_ballistix_ddr4.png",
+    "link": "https://www.crucial.com/memory/ddr4/bl2k8g32c16u4b"
+  },
+  {
+    "name": "Team T-Force Delta RGB 16GB DDR4",
+    "brand": "TeamGroup",
+    "price": 80,
+    "type": "DDR4",
+    "capacity": 16,
+    "modules": 2,
+    "speed": "3600MHz",
+    "image": "images/ram/tforce_delta_ddr4.png",
+    "link": "https://www.teamgroupinc.com/en/product/delta-rgb-ddr4"
+  },
+  {
+    "name": "Patriot Viper Steel 16GB DDR4",
+    "brand": "Patriot",
+    "price": 65,
+    "type": "DDR4",
+    "capacity": 16,
+    "modules": 2,
+    "speed": "3000MHz",
+    "image": "images/ram/patriot_viper_ddr4.png",
+    "link": "https://patriotmemory.com/viper-steel-ddr4-performance-memory"
+  },
+  {
+    "name": "Corsair Vengeance 32GB DDR5",
+    "brand": "Corsair",
+    "price": 150,
+    "type": "DDR5",
+    "capacity": 32,
+    "modules": 2,
+    "speed": "6000MHz",
+    "image": "images/ram/corsair_vengeance_32gb_ddr5.png",
+    "link": "https://www.corsair.com/us/en/Categories/Products/Memory/VENGEANCE-RGB-LINE/p/CMK32GX5M2B6000C36"
+  },
+  {
+    "name": "Kingston Fury Beast 32GB DDR5",
+    "brand": "Kingston",
+    "price": 160,
+    "type": "DDR5",
+    "capacity": 32,
+    "modules": 2,
+    "speed": "5600MHz",
+    "image": "images/ram/kingston_fury_ddr5.png",
+    "link": "https://www.kingston.com/unitedstates/us/memory/gaming/fury-beast-ddr5"
+  },
+  {
+    "name": "Team T-Force Delta RGB 32GB DDR5",
+    "brand": "TeamGroup",
+    "price": 170,
+    "type": "DDR5",
+    "capacity": 32,
+    "modules": 2,
+    "speed": "6400MHz",
+    "image": "images/ram/tforce_delta_ddr5.png",
+    "link": "https://www.teamgroupinc.com/en/product/delta-rgb-ddr5"
+  },
+  {
+    "name": "Crucial DDR5 32GB",
+    "brand": "Crucial",
+    "price": 155,
+    "type": "DDR5",
+    "capacity": 32,
+    "modules": 2,
+    "speed": "5600MHz",
+    "image": "images/ram/crucial_ddr5_32gb.png",
+    "link": "https://www.crucial.com/memory/ddr5/ct2k16g56c46u5"
+  },
+  {
+    "name": "ADATA XPG Lancer RGB 32GB DDR5",
+    "brand": "ADATA",
+    "price": 175,
+    "type": "DDR5",
+    "capacity": 32,
+    "modules": 2,
+    "speed": "6000MHz",
+    "image": "images/ram/adata_lancer_ddr5.png",
+    "link": "https://www.xpg.com/en/feature/703"
+  }
+]

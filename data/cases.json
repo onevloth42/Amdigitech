@@ -1,0 +1,52 @@
+[
+  {
+    "name": "NZXT H510",
+    "brand": "NZXT",
+    "form_factor": ["ATX", "Micro-ATX", "Mini-ITX"],
+    "max_gpu_length": 381,
+    "max_psu_length": 210,
+    "price": 80,
+    "image": "images/cases/nzxt_h510.png",
+    "link": "https://www.nzxt.com/products/h510"
+  },
+  {
+    "name": "Lian Li O11 Dynamic",
+    "brand": "Lian Li",
+    "form_factor": ["ATX", "Micro-ATX", "Mini-ITX", "E-ATX"],
+    "max_gpu_length": 420,
+    "max_psu_length": 255,
+    "price": 150,
+    "image": "images/cases/lian_li_o11_dynamic.png",
+    "link": "https://www.lian-li.com/pc-o11-dynamic/"
+  },
+  {
+    "name": "Cooler Master NR200",
+    "brand": "Cooler Master",
+    "form_factor": ["Mini-ITX"],
+    "max_gpu_length": 330,
+    "max_psu_length": 130,
+    "price": 100,
+    "image": "images/cases/cooler_master_nr200.png",
+    "link": "https://www.coolermaster.com/catalog/cases/mini-itx/nr200/"
+  },
+  {
+    "name": "Fractal Design Meshify C",
+    "brand": "Fractal Design",
+    "form_factor": ["ATX", "Micro-ATX", "Mini-ITX"],
+    "max_gpu_length": 315,
+    "max_psu_length": 175,
+    "price": 100,
+    "image": "images/cases/fractal_meshify_c.png",
+    "link": "https://www.fractal-design.com/products/cases/meshify/meshify-c/"
+  },
+  {
+    "name": "Corsair 4000D Airflow",
+    "brand": "Corsair",
+    "form_factor": ["ATX", "Micro-ATX", "Mini-ITX"],
+    "max_gpu_length": 360,
+    "max_psu_length": 170,
+    "price": 95,
+    "image": "images/cases/corsair_4000d_airflow.png",
+    "link": "https://www.corsair.com/us/en/Categories/Products/Cases/Mid-Tower-ATX-Cases/4000D-Airflow/p/CC-9011200-WW"
+  }
+]

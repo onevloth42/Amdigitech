@@ -1,0 +1,35 @@
+[
+  {
+    "name": "Samsung 980 Pro 1TB NVMe",
+    "brand": "Samsung",
+    "type": "NVMe SSD",
+    "capacity": 1000,
+    "read_speed": "7000MB/s",
+    "write_speed": "5000MB/s",
+    "price": 120,
+    "image": "images/storage/samsung_980pro_1tb.png",
+    "link": "https://www.samsung.com/semiconductor/minisite/ssd/product/consumer/980pro/"
+  },
+  {
+    "name": "Seagate Barracuda 2TB HDD",
+    "brand": "Seagate",
+    "type": "HDD",
+    "capacity": 2000,
+    "read_speed": "220MB/s",
+    "write_speed": "220MB/s",
+    "price": 60,
+    "image": "images/storage/seagate_barracuda_2tb.png",
+    "link": "https://www.seagate.com/internal-hard-drives/barracuda/"
+  },
+  {
+    "name": "WD Black SN850X 2TB NVMe",
+    "brand": "Western Digital",
+    "type": "NVMe SSD",
+    "capacity": 2000,
+    "read_speed": "7300MB/s",
+    "write_speed": "6600MB/s",
+    "price": 220,
+    "image": "images/storage/wd_black_sn850x_2tb.png",
+    "link": "https://www.westerndigital.com/products/internal-drives/wd-black-sn850x-nvme-ssd"
+  }
+]

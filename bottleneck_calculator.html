@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AMdigitech | Bottleneck Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap');
+    .press-start { font-family: 'Orbitron', sans-serif; }
+    .body-font { font-family: 'Poppins', sans-serif; }
+
+    .neon-text { 
+      text-shadow: 0 0 5px #3b82f6, 0 0 10px #3b82f6, 0 0 15px #3b82f6; 
+      animation: flicker 1.5s infinite alternate; 
+    }
+    @keyframes flicker { 
+      0%,19%,21%,23%,25%,41%,67%,100% { text-shadow: 0 0 5px #3b82f6,0 0 10px #3b82f6,0 0 15px #3b82f6; } 
+      20%,24%,55% { text-shadow: none; } 
+    }
+
+    body { min-height: 100vh; }
+    .blur-circle-1,
+    .blur-circle-2 {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(100px);
+      z-index: 0;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .blur-circle-1 { width: 400px; height: 400px; background: #6366f1; top: 10%; left: -100px; }
+    .blur-circle-2 { width: 400px; height: 400px; background: #a855f7; bottom: 5%; right: -100px; }
+  </style>
+</head>
+
+<body class="bg-gradient-to-br from-black via-[#0f0f1a] to-[#1a0025] text-white body-font min-h-screen flex flex-col relative">
+
+  <!-- nav -->
+  <nav class="bg-black bg-opacity-80 backdrop-blur-md border-b border-blue-500/20 sticky top-0 z-40">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <a href="index.html" class="no-underline">
+        <span class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 press-start cursor-pointer hover:opacity-80 transition">
+          AMdigitech
+        </span>
+      </a>
+      <div class="hidden md:flex space-x-6">
+        <a href="index.html" class="hover:text-blue-400 transition-colors">Home</a>
+        <a href="index.html" class="hover:text-blue-400 transition-colors">About</a>
+        <a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a>
+      </div>
+      <button class="md:hidden text-xl"><i class="fas fa-bars"></i></button>
+    </div>
+  </nav>
+
+  <div class="blur-circle-1"></div>
+  <div class="blur-circle-2"></div>
+
+  <!-- main -->
+  <main class="container mx-auto px-4 py-16 relative z-10 flex-grow text-center">
+    <div id="bottleneck-calculator"
+         class="bg-black bg-opacity-80 rounded-2xl p-8 shadow-lg border border-blue-500/20 max-w-3xl mx-auto">
+      <h1 class="text-4xl neon-text press-start mb-8">Bottleneck Calculator</h1>
+
+      <!-- dropdowns -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <div>
+          <label for="cpuSelect" class="block mb-2 font-semibold">Processor</label>
+          <select id="cpuSelect" class="w-full p-3 rounded-lg text-black">
+            <option value="">Please select processor</option>
+          </select>
+        </div>
+        <div>
+          <label for="gpuSelect" class="block mb-2 font-semibold">Graphics Card</label>
+          <select id="gpuSelect" class="w-full p-3 rounded-lg text-black">
+            <option value="">Please select graphics card</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- resolution -->
+      <div class="mb-6">
+        <label for="resolutionSelect" class="block mb-2 font-semibold">Screen Resolution</label>
+        <select id="resolutionSelect" class="w-full p-3 rounded-lg text-black">
+          <option value="1080">1920×1080 (FHD 1080p)</option>
+          <option value="1440">2560×1440 (QHD 1440p)</option>
+          <option value="2160">3840×2160 (4K UHD)</option>
+        </select>
+      </div>
+
+
+      <!-- previews -->
+      <div id="previewArea" class="flex flex-col gap-6 mb-6"></div>
+
+      <!-- calculate -->
+      <button id="calculateBtn" class="w-full px-6 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold shadow-lg">
+        Calculate Bottleneck →
+      </button>
+    </div>
+  </main>
+
+  <!-- footer -->
+  <footer class="bg-black bg-opacity-80 border-t border-blue-500/20 px-6 py-12 text-white mt-auto">
+    <div class="max-w-6xl mx-auto grid gap-10 md:grid-cols-3 text-center md:text-left">
+      <div>
+        <h2 class="text-xl font-bold press-start mb-4">AMdigitech</h2>
+        <p class="text-gray-400">Your trusted source for GPU & CPU benchmarks</p>
+      </div>
+      <div>
+        <h4 class="text-blue-400 text-lg mb-4 font-semibold">Navigation</h4>
+        <ul class="space-y-2">
+          <li><a href="index.html" class="hover:text-blue-400 transition-colors">Home</a></li>
+          <li><a href="index.html" class="hover:text-blue-400 transition-colors">About</a></li>
+          <li><a href="credit.html" class="hover:text-blue-400 transition-colors">Credits</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-blue-400 text-lg mb-4 font-semibold">Contact</h4>
+        <ul class="space-y-3">
+          <li><a href="mailto:onevloth@gmail.com" class="hover:text-blue-400 transition-colors">onevloth@gmail.com</a></li>
+          <li><a href="https://discord.gg/jJP3xcEs8d" target="_blank" rel="nofollow noopener noreferrer" class="hover:text-blue-400 transition-colors">Join our Discord</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  // Load both JSON files
+  async function loadData() {
+    const [cpus, gpus] = await Promise.all([
+      fetch('/data/cpus.json').then(r => r.json()),
+      fetch('/data/gpus.json').then(r => r.json())
+    ]);
+    return { cpus, gpus };
+  }
+
+  // Preview card creator
+  function createPreview(item, type) {
+    let imgPath = item.image && item.image.trim() !== "" ? item.image.trim() : "placeholder.png";
+
+// If image field doesn't already contain a path, prepend folder
+if (!imgPath.includes('/')) {
+  imgPath = `/images/${type === 'cpu' ? 'cpus' : 'gpus'}/${imgPath}`;
+}
+
+
+    return `
+      <div class="flex justify-between items-start gap-4 bg-gray-900 border border-blue-500/30 rounded-xl p-4">
+        <div class="flex-1">
+          <h2 class="text-lg font-bold mb-1">${item.name}</h2>
+          ${type === "gpu" ? `<p class="text-sm"><strong>VRAM:</strong> ${item.vram ?? "N/A"} GB</p>` : ""}
+          <p class="text-sm"><strong>Benchmark:</strong> ${item.benchmark ?? item.score ?? "N/A"}</p>
+        </div>
+        <img src="${imgPath}" alt="${item.name}" class="w-24 h-24 object-contain rounded-lg"
+             onerror="this.onerror=null;this.src='/images/placeholder.png';">
+      </div>
+    `;
+  }
+
+  // Setup dropdowns, previews, and button behavior
+  function setup(cpus, gpus) {
+    const cpuSelect = document.getElementById('cpuSelect');
+    const gpuSelect = document.getElementById('gpuSelect');
+    const resSelect = document.getElementById('resolutionSelect');
+    const preview = document.getElementById('previewArea');
+    const calcBtn = document.getElementById('calculateBtn');
+
+    // Fill dropdowns
+    cpus.forEach(cpu => {
+      const opt = document.createElement('option');
+      opt.value = cpu.name;
+      opt.textContent = cpu.name;
+      cpuSelect.appendChild(opt);
+    });
+    gpus.forEach(gpu => {
+      const opt = document.createElement('option');
+      opt.value = gpu.name;
+      opt.textContent = gpu.name;
+      gpuSelect.appendChild(opt);
+    });
+
+    // Render preview cards
+    function renderPreview() {
+      preview.innerHTML = '';
+      const cpu = cpus.find(c => c.name === cpuSelect.value);
+      const gpu = gpus.find(g => g.name === gpuSelect.value);
+      if (cpu) preview.innerHTML += createPreview(cpu, 'cpu');
+      if (gpu) preview.innerHTML += createPreview(gpu, 'gpu');
+    }
+
+    cpuSelect.addEventListener('change', renderPreview);
+    gpuSelect.addEventListener('change', renderPreview);
+
+    // Redirect to result page
+    calcBtn.addEventListener('click', () => {
+      const cpu = cpuSelect.value;
+      const gpu = gpuSelect.value;
+      const res = resSelect.value;
+
+      if (!cpu || !gpu) {
+        alert("Please select both CPU and GPU!");
+        return;
+      }
+
+      // Redirect with query params
+      const url = `bottleneck-result.html?cpu=${encodeURIComponent(cpu)}&gpu=${encodeURIComponent(gpu)}&res=${res}`;
+      window.location.href = url;
+    });
+  }
+
+  loadData().then(({ cpus, gpus }) => setup(cpus, gpus));
+</script>
+
+
+</body>
+</html>

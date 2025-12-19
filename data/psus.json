@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Corsair RM850x 850W",
+    "brand": "Corsair",
+    "wattage": 850,
+    "efficiency": "80+ Gold",
+    "modular": "Fully Modular",
+    "price": 140,
+    "image": "images/psus/corsair_rm850x_850w.png",
+    "link": "https://www.corsair.com/us/en/Categories/Products/Power-Supply-Units/Power-Supply-Units-Advanced/RMx-Series/p/CP-9020180-NA"
+  },
+  {
+    "name": "EVGA 600W Bronze",
+    "brand": "EVGA",
+    "wattage": 600,
+    "efficiency": "80+ Bronze",
+    "modular": "Non-Modular",
+    "price": 60,
+    "image": "images/psus/evga_600w_bronze.png",
+    "link": "https://www.evga.com/products/product.aspx?pn=100-B1-0600-K1"
+  },
+  {
+    "name": "Seasonic Prime 1000W",
+    "brand": "Seasonic",
+    "wattage": 1000,
+    "efficiency": "80+ Platinum",
+    "modular": "Fully Modular",
+    "price": 220,
+    "image": "images/psus/seasonic_prime_1000w.png",
+    "link": "https://seasonic.com/prime-platinum-1000w"
+  },
+  {
+    "name": "Be Quiet! Straight Power 11 750W",
+    "brand": "Be Quiet!",
+    "wattage": 750,
+    "efficiency": "80+ Platinum",
+    "modular": "Fully Modular",
+    "price": 165,
+    "image": "images/psus/bequiet_straight_power_11_750w.png",
+    "link": "https://www.bequiet.com/en/psu/1501"
+  },
+  {
+    "name": "Cooler Master V650 SFX",
+    "brand": "Cooler Master",
+    "wattage": 650,
+    "efficiency": "80+ Gold",
+    "modular": "Fully Modular",
+    "price": 130,
+    "image": "images/psus/coolermaster_v650sfx.png",
+    "link": "https://www.coolermaster.com/catalog/power-supply/sfx/v650-sfx/"
+  }
+]
